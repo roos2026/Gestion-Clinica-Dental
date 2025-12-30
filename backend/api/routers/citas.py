@@ -1,17 +1,22 @@
 from fastapi import APIRouter, HTTPException, status, Depends
-
 from api.schemas.cita import CitaCrear, CitaRespuesta
-from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from casos_de_uso.cita.crear_cita import CrearCita
 from casos_de_uso.cita.listar_citas import ListarCitas
 from casos_de_uso.cita.cancelar_cita import CancelarCita
+from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from casos_de_uso.paciente.repositorio_paciente import RepositorioPaciente
 from casos_de_uso.empleado.repositorio_empleado import RepositorioEmpleado
-
 from infraestructura.di_container import (
     obtener_repositorio_cita,
     obtener_repositorio_paciente,
     obtener_repositorio_empleado
+)
+from dominio.excepciones import (
+    PacienteNoEncontradoError,
+    EmpleadoNoEncontradoError,
+    CitaEnPasadoError,
+    CitaSolapadaError,
+    CitaNoEncontradaError
 )
 
 router = APIRouter(
@@ -19,62 +24,51 @@ router = APIRouter(
     tags=["Citas"]
 )
 
-@router.post(
-    "/",
-    response_model=CitaRespuesta,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=CitaRespuesta, status_code=status.HTTP_201_CREATED)
 def crear_cita(
     datos: CitaCrear,
     repo_cita: RepositorioCita = Depends(obtener_repositorio_cita),
     repo_paciente: RepositorioPaciente = Depends(obtener_repositorio_paciente),
     repo_empleado: RepositorioEmpleado = Depends(obtener_repositorio_empleado),
-    
 ):
     try:
-        caso_uso = CrearCita(
-            repo_cita=repo_cita,
-            repo_paciente=repo_paciente,
-            repo_empleado=repo_empleado,
-        )
-
+        caso_uso = CrearCita(repo_cita, repo_paciente, repo_empleado)
         cita = caso_uso.ejecutar(
             fecha_inicio=datos.fecha_inicio,
             paciente_id=datos.paciente_id,
             empleado_id=datos.empleado_id,
         )
-
         return CitaRespuesta(
+            id=cita.id,
             fecha_inicio=cita.fecha_inicio,
             paciente_id=cita.paciente.id,
-            doctor_id=cita.empleado.id,
+            empleado_id=cita.empleado.id,
+            estado=cita.estado,
         )
+    except (PacienteNoEncontradoError, EmpleadoNoEncontradoError) as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except (CitaEnPasadoError, CitaSolapadaError) as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-
-@router.get(
-    "/",
-    response_model=list[CitaRespuesta]
-)
+@router.get("/", response_model=list[CitaRespuesta])
 def listar_citas(repo_cita: RepositorioCita = Depends(obtener_repositorio_cita)):
-    caso_uso = ListarCitas(repositorio=repo_cita)
-    return caso_uso.ejecutar()
+    caso_uso = ListarCitas(repo_cita)
+    citas = caso_uso.ejecutar()
+    return [
+        CitaRespuesta(
+            id=c.id,
+            fecha_inicio=c.fecha_inicio,
+            paciente_id=c.paciente.id,
+            empleado_id=c.empleado.id,
+            estado=c.estado,
+        )
+        for c in citas
+    ]
 
-@router.delete(
-    "/{cita_id}",
-    status_code=status.HTTP_204_NO_CONTENT
-)
+@router.delete("/{cita_id}", status_code=status.HTTP_204_NO_CONTENT)
 def cancelar_cita(cita_id: int, repo_cita: RepositorioCita = Depends(obtener_repositorio_cita)):
     try:
-        caso_uso = CancelarCita(repositorio=repo_cita)
+        caso_uso = CancelarCita(repo_cita)
         caso_uso.ejecutar(cita_id)
-
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e)
-        )
+    except CitaNoEncontradaError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
