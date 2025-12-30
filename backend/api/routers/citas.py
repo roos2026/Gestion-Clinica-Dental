@@ -7,13 +7,11 @@ from casos_de_uso.cita.listar_citas import ListarCitas
 from casos_de_uso.cita.cancelar_cita import CancelarCita
 from casos_de_uso.paciente.repositorio_paciente import RepositorioPaciente
 from casos_de_uso.empleado.repositorio_empleado import RepositorioEmpleado
-from casos_de_uso.tratamiento.repositorio_tratamiento import RepositorioTratamiento
 
 from infraestructura.di_container import (
     obtener_repositorio_cita,
     obtener_repositorio_paciente,
-    obtener_repositorio_empleado,
-    obtener_repositorio_tratamiento
+    obtener_repositorio_empleado
 )
 
 router = APIRouter(
@@ -31,24 +29,26 @@ def crear_cita(
     repo_cita: RepositorioCita = Depends(obtener_repositorio_cita),
     repo_paciente: RepositorioPaciente = Depends(obtener_repositorio_paciente),
     repo_empleado: RepositorioEmpleado = Depends(obtener_repositorio_empleado),
-    repo_tratamiento: RepositorioTratamiento = Depends(obtener_repositorio_tratamiento)
+    
 ):
     try:
         caso_uso = CrearCita(
             repo_cita=repo_cita,
             repo_paciente=repo_paciente,
             repo_empleado=repo_empleado,
-            repo_tratamiento=repo_tratamiento,
         )
 
         cita = caso_uso.ejecutar(
             fecha_inicio=datos.fecha_inicio,
             paciente_id=datos.paciente_id,
-            doctor_id=datos.doctor_id,
-            tratamientos_ids=datos.tratamientos_ids
+            empleado_id=datos.empleado_id,
         )
 
-        return cita
+        return CitaRespuesta(
+            fecha_inicio=cita.fecha_inicio,
+            paciente_id=cita.paciente.id,
+            doctor_id=cita.empleado.id,
+        )
 
     except ValueError as e:
         raise HTTPException(

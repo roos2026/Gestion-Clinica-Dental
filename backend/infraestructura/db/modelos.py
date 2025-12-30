@@ -1,8 +1,8 @@
-from sqlalchemy import Column, Integer, DateTime, ForeignKey, Enum,  String, Date, Table, Float
+from sqlalchemy import Column, Integer, DateTime, ForeignKey,  String, Date, Table, Float
 from sqlalchemy.orm import relationship
 
 from infraestructura.db.base import Base
-from dominio.cita import EstadoCita
+
 
 
 
@@ -43,8 +43,6 @@ class CitaORM(Base):
 
     id = Column(Integer, primary_key=True)
     fecha_inicio = Column(DateTime, nullable=False)
-    estado = Column(Enum(EstadoCita), nullable=False)
-
     paciente_id = Column(Integer, ForeignKey("pacientes.id"), nullable=False)
     doctor_id = Column(Integer, ForeignKey("empleados.id"), nullable=False)
 

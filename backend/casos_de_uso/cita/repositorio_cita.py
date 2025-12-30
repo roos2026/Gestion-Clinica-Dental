@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dominio.cita import Cita
-from datetime import datetime
+
 
 
 class RepositorioCita(ABC):

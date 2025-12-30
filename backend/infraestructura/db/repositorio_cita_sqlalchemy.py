@@ -2,7 +2,7 @@ from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from dominio.cita import Cita
 
 from infraestructura.db.base import SessionLocal
-from infraestructura.db.modelos import CitaORM, PacienteORM, EmpleadoORM, TratamientoORM
+from infraestructura.db.modelos import CitaORM, PacienteORM, EmpleadoORM
 
 
 class RepositorioCitaSQLAlchemy(RepositorioCita):
@@ -12,19 +12,12 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
 
         cita_orm = CitaORM(
             fecha_inicio=cita.fecha_inicio,
-            estado=cita.estado,
             paciente_id=cita.paciente.id,
             doctor_id=cita.doctor.id,
         )
 
-        tratamientos_orm = (
-            session.query(TratamientoORM)
-            .filter(TratamientoORM.id.in_([t.id for t in cita.tratamientos]))
-            .all()
-        )
-
-        cita_orm.tratamientos = tratamientos_orm
-
+       
+       
         session.add(cita_orm)
         session.commit()
         session.close()
@@ -56,6 +49,5 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
         return Cita(
             fecha_inicio=cita_orm.fecha_inicio,
             paciente=cita_orm.paciente,
-            doctor=cita_orm.doctor,
-            tratamientos=cita_orm.tratamientos
+            doctor=cita_orm.doctor
         )
