@@ -29,6 +29,7 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
             return None
 
         return Paciente(
+            id=paciente_orm.id,
             nombre=paciente_orm.nombre,
             fecha_nacimiento=paciente_orm.fecha_nacimiento,
             telefono=paciente_orm.telefono
@@ -41,11 +42,12 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
 
         return [
             Paciente(
-                nombre=p.nombre,
-                fecha_nacimiento=p.fecha_nacimiento,
-                telefono=p.telefono
+                id=paciente_orm.id,
+                nombre=paciente_orm.nombre,
+                fecha_nacimiento=paciente_orm.fecha_nacimiento,
+                telefono=paciente_orm.telefono
             )
-            for p in pacientes_orm
+            for paciente_orm in pacientes_orm
         ]
 
     def eliminar(self, paciente_id: int) -> None:

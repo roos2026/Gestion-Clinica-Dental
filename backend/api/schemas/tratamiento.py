@@ -12,7 +12,7 @@ class TratamientoCrear(BaseModel):
 
 
 class TratamientoRespuesta(BaseModel):
-    
+    id: int
     nombre: str
     costo: float
     duracion: int

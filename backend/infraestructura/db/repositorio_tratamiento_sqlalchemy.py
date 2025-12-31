@@ -16,6 +16,7 @@ class RepositorioTratamientoSQLAlchemy(RepositorioTratamiento):
 
         session.add(tratamiento_orm)
         session.commit()
+        tratamiento.id = tratamiento_orm.id
         session.close()
 
     def obtener_por_id(self, tratamiento_id: int):
@@ -28,6 +29,7 @@ class RepositorioTratamientoSQLAlchemy(RepositorioTratamiento):
             return None
 
         return Tratamiento(
+            id=tratamiento_orm.id,
             nombre=tratamiento_orm.nombre,
             costo=tratamiento_orm.costo,
             duracion=tratamiento_orm.duracion
@@ -40,6 +42,7 @@ class RepositorioTratamientoSQLAlchemy(RepositorioTratamiento):
 
         return [
             Tratamiento(
+                id=t.id,
                 nombre=t.nombre,
                 costo=t.costo,
                 duracion=t.duracion

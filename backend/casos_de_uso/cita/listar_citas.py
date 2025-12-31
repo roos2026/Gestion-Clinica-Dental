@@ -5,4 +5,4 @@ class ListarCitas:
         self.repositorio = repositorio
 
     def ejecutar(self):
-        return self.repositorio.listar_todas()
+        return self.repositorio.listar()

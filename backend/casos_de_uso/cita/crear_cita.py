@@ -19,12 +19,12 @@ class CrearCita:
 
     def ejecutar(self, fecha_inicio: datetime, paciente_id: int, empleado_id: int) -> Cita:
         paciente = self.repo_paciente.obtener_por_id(paciente_id)
-        if paciente is None:
-            raise PacienteNoEncontradoError(f"Paciente con id {paciente_id} no existe")
+        if not paciente:
+            raise PacienteNoEncontradoError(f"Paciente con ID {paciente_id} no encontrado.")
 
         empleado = self.repo_empleado.obtener_por_id(empleado_id)
-        if empleado is None:
-            raise EmpleadoNoEncontradoError(f"Empleado con id {empleado_id} no existe")
+        if not empleado:
+            raise EmpleadoNoEncontradoError(f"Empleado con ID {empleado_id} no encontrado.")
 
         if fecha_inicio < datetime.now():
             raise CitaEnPasadoError("No se pueden crear citas en el pasado")

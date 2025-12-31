@@ -6,7 +6,7 @@ from dominio.paciente import Paciente
 
 class Cita:
     def __init__( self, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "activa"):
-        self.id = int 
+        self.id = None
         self.fecha_inicio = fecha_inicio
         self.paciente = paciente
         self.empleado = empleado
@@ -15,7 +15,7 @@ class Cita:
   
 
     def _validar(self):
-        if self.fech_inicio < datetime.now():
+        if self.fecha_inicio < datetime.now():
             raise ValueError("La cita no puede ser en el pasado")
         if self.empleado.rol.lower() != "doctor":
             raise ValueError("Solo un doctor puede atender una cita")

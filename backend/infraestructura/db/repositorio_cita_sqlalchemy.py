@@ -1,3 +1,4 @@
+from sqlalchemy.orm import joinedload
 from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from dominio.cita import Cita
 
@@ -13,18 +14,21 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
         cita_orm = CitaORM(
             fecha_inicio=cita.fecha_inicio,
             paciente_id=cita.paciente.id,
-            doctor_id=cita.doctor.id,
+            doctor_id=cita.empleado.id,
         )
 
        
        
         session.add(cita_orm)
         session.commit()
+        cita.id = cita_orm.id
         session.close()
 
     def listar(self):
         session = SessionLocal()
-        citas_orm = session.query(CitaORM).all()
+        citas_orm = session.query(CitaORM).options(
+            joinedload(CitaORM.paciente), joinedload(CitaORM.doctor)
+        ).all()
         session.close()
 
         return [
@@ -37,6 +41,7 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
 
         citas = (
             session.query(CitaORM)
+            .options(joinedload(CitaORM.paciente), joinedload(CitaORM.doctor))
             .filter_by(doctor_id=doctor_id)
             .all()
         )
@@ -46,8 +51,10 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
 
 
     def _a_dominio(self, cita_orm: CitaORM) -> Cita:
-        return Cita(
+        cita = Cita(
             fecha_inicio=cita_orm.fecha_inicio,
             paciente=cita_orm.paciente,
-            doctor=cita_orm.doctor
+            empleado=cita_orm.doctor
         )
+        cita.id = cita_orm.id
+        return cita

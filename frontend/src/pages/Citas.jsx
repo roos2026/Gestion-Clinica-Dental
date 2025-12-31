@@ -52,7 +52,7 @@ export default function Citas() {
 
     try {
       await api.post('/citas/', {
-        fecha_inicio: new Date(fecha).toISOString(),
+        fecha_inicio: fecha,
         paciente_id: pId,
         empleado_id: eId
       })

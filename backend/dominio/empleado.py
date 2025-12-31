@@ -1,5 +1,6 @@
 class Empleado:
-    def __init__(self, nombre: str, rol: str, salario: float, telefono: str):
+    def __init__(self, id: int, nombre: str, rol: str, salario: float, telefono: str):
+        self.id = id
         self.nombre = nombre
         self.rol = rol
         self.salario = salario

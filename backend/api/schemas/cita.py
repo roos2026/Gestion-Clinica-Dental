@@ -23,7 +23,7 @@ class CitaCrear(BaseModel):
     empleado_id: int
     
 class CitaRespuesta(BaseModel):
-    id: int 
+    id: int
     fecha_inicio: datetime
     paciente_id: int
     empleado_id: int

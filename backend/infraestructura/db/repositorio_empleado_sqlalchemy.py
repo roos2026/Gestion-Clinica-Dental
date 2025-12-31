@@ -30,6 +30,7 @@ class RepositorioEmpleadoSQLAlchemy(RepositorioEmpleado):
             return None
 
         return Empleado(
+            id=empleado_orm.id,
             nombre=empleado_orm.nombre,
             rol=empleado_orm.rol,
             salario=empleado_orm.salario,
@@ -43,12 +44,13 @@ class RepositorioEmpleadoSQLAlchemy(RepositorioEmpleado):
 
         return [
             Empleado(
-                nombre=e.nombre,
-                rol=e.rol,
-                salario=e.salario,
-                telefono=e.telefono
+                id=empleado_orm.id,
+                nombre=empleado_orm.nombre,
+                rol=empleado_orm.rol,
+                salario=empleado_orm.salario,
+                telefono=empleado_orm.telefono
             )
-            for e in empleados_orm
+            for empleado_orm in empleados_orm
         ]
 
     def eliminar(self, empleado_id: int) -> None:

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import api from '../services/api'
 
 export default function Tratamientos(){
+  const [items, setItems] = useState([])
   const [nombre, setNombre] = useState('')
   const [costo, setCosto] = useState('')
   const [duracion, setDuracion] = useState('')
@@ -48,15 +49,15 @@ export default function Tratamientos(){
       </div>
 
       <div className="grid" style={{marginTop:12}}>
-        {empleados.map(e=> (
-          <div key={e.id} className="card list-item">
+        {items.map(t=> (
+          <div key={t.id} className="card list-item">
             <div>
-              <div style={{fontWeight:600}}>{e.nombre}</div>
-              <div className="meta">Costo: ${e.costo} • Duración: {e.duracion} min</div>
+              <div style={{fontWeight:600}}>{t.nombre}</div>
+              <div className="meta">Costo: ${t.costo} • Duración: {t.duracion} min</div>
             </div>
             <div className="actions">
               <button className="ghost" onClick={()=>alert('Edición rápida no implementada')}>Editar</button>
-              <button className="btn-danger" onClick={()=>eliminar(e.id)}>Eliminar</button>
+              <button className="btn-danger" onClick={()=>eliminar(t.id)}>Eliminar</button>
             </div>
           </div>
         ))}

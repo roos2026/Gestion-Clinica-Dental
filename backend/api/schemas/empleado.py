@@ -3,7 +3,6 @@ from pydantic import BaseModel
 
 
 class EmpleadoCrear(BaseModel):
-    
     nombre: str
     rol: str
     salario: float
@@ -11,7 +10,7 @@ class EmpleadoCrear(BaseModel):
 
 
 class EmpleadoRespuesta(BaseModel):
-    
+    id: int
     nombre: str
     rol: str
     salario: float

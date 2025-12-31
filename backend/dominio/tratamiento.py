@@ -1,5 +1,6 @@
 class Tratamiento:
-    def __init__(self, nombre: str, duracion: int, costo: float):
+    def __init__(self, id: int, nombre: str, duracion: int, costo: float):
+        self.id = id
         self.nombre = nombre
         self.duracion = duracion
         self.costo = costo
