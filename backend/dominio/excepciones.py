@@ -17,3 +17,7 @@ class CitaSolapadaError(Exception):
 class CitaNoEncontradaError(Exception):
     """Se lanza cuando se intenta cancelar o acceder a una cita inexistente."""
     pass
+
+class CitaTratamientoNoEncontradoError(Exception):
+    """Se lanza cuando la asignación de tratamiento no existe."""
+    pass

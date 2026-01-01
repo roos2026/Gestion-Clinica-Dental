@@ -18,5 +18,5 @@ class Empleado:
         if not self.telefono:
             raise ValueError("El telefono es obligatorio")
         
-    def rol(self) -> bool:
+    def es_personal_medico(self) -> bool:
         return self.rol.lower() in ["doctor", "asistente"]

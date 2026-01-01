@@ -16,3 +16,9 @@ class RepositorioCita(ABC):
     @abstractmethod
     def obtener_citas_del_doctor(self, doctor_id: int) -> list[Cita]:
         pass
+
+    @abstractmethod
+    def obtener_por_id(self, id: int) -> Cita:
+        pass
+
+    
