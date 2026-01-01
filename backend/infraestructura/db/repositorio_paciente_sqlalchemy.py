@@ -17,6 +17,7 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
 
         session.add(paciente_orm)
         session.commit()
+        paciente.id = paciente_orm.id
         session.close()
 
     def obtener_por_id(self, paciente_id: int):

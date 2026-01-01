@@ -31,12 +31,16 @@ class TratamientoORM(Base):
     costo = Column(Float, nullable=False)
     duracion = Column(Integer, nullable=False)
 
-cita_tratamiento = Table(
-    "cita_tratamiento",
-    Base.metadata,
-    Column("cita_id", Integer, ForeignKey("citas.id")),
-    Column("tratamiento_id", Integer, ForeignKey("tratamientos.id")),
-)
+class cita_tratamientoORM(Base):
+    __tablename__ = "cita_tratamiento"
+
+    id = Column(Integer, primary_key=True)
+    cita_id = Column(Integer, ForeignKey("citas.id"))
+    tratamiento_id = Column(Integer, ForeignKey("tratamientos.id"))
+
+    cita = relationship("CitaORM", backref="cita_tratamientos_link")
+    tratamiento = relationship("TratamientoORM", backref="cita_tratamientos_link")
+
 
 class CitaORM(Base):
     __tablename__ = "citas"
@@ -48,7 +52,3 @@ class CitaORM(Base):
 
     paciente = relationship("PacienteORM")
     doctor = relationship("EmpleadoORM")
-    tratamientos = relationship(
-        "TratamientoORM",
-        secondary=cita_tratamiento
-    )

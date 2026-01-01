@@ -49,9 +49,21 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
         session.close()
         return [self._a_dominio(c) for c in citas]
 
+    def obtener_por_id(self, id: int) -> Cita | None:
+        session = SessionLocal()
+        cita_orm = session.query(CitaORM).options(
+            joinedload(CitaORM.paciente), joinedload(CitaORM.doctor)
+        ).filter_by(id=id).first()
+        session.close()
+
+        if not cita_orm:
+            return None
+        return self._a_dominio(cita_orm)
+
 
     def _a_dominio(self, cita_orm: CitaORM) -> Cita:
         cita = Cita(
+            id=cita_orm.id,
             fecha_inicio=cita_orm.fecha_inicio,
             paciente=cita_orm.paciente,
             empleado=cita_orm.doctor

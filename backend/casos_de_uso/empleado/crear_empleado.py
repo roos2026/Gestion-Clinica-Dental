@@ -8,6 +8,7 @@ class CrearEmpleado:
 
     def ejecutar(self, nombre: str, rol: str, salario: float, telefono: str):
         empleado = Empleado(
+            id=None,
             nombre=nombre,
             rol=rol,
             salario=salario,

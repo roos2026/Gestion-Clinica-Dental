@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routers import citas, pacientes, empleados, tratamientos
+from api.routers import citas, pacientes, empleados, tratamientos, cita_tratamiento
 
 app = FastAPI()
 
@@ -24,3 +24,4 @@ app.include_router(citas.router)
 app.include_router(pacientes.router)
 app.include_router(empleados.router)
 app.include_router(tratamientos.router)
+app.include_router(cita_tratamiento.router)

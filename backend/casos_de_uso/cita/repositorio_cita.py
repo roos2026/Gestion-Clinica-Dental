@@ -18,7 +18,7 @@ class RepositorioCita(ABC):
         pass
 
     @abstractmethod
-    def obtener_por_id(self, id: int) -> Cita:
+    def obtener_por_id(self, id: int) -> Cita | None:
         pass
 
     

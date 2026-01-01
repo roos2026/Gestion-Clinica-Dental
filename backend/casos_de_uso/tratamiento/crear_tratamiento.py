@@ -7,6 +7,7 @@ class CrearTratamiento:
 
     def ejecutar(self, nombre: str, duracion: int, costo: float):
         tratamiento = Tratamiento(
+            id=None,
             nombre=nombre,
             duracion=duracion,
             costo=costo

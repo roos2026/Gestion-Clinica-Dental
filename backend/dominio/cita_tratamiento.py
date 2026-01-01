@@ -2,7 +2,8 @@ from dominio.cita import Cita
 from dominio.tratamiento import Tratamiento
 
 class CitaTratamiento:
-    def __init__(self, cita: Cita, tratamiento: Tratamiento):
+    def __init__(self, id: int, cita: Cita, tratamiento: Tratamiento):
+        self.id = id 
         self.cita = cita
         self.tratamiento = tratamiento
 

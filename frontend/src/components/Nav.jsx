@@ -13,6 +13,7 @@ export default function Nav(){
         <Link to="/empleados">Empleados</Link>
         <Link to="/citas">Citas</Link>
         <Link to="/tratamientos">Tratamientos</Link>
+        <Link to="/cita-tratamientos">Cita-Tratamientos</Link>
       </nav>
     </header>
   )

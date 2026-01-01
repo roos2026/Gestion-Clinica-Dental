@@ -5,8 +5,8 @@ from dominio.paciente import Paciente
 
 
 class Cita:
-    def __init__( self, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "activa"):
-        self.id = None
+    def __init__( self, id: int, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "activa"):
+        self.id = id
         self.fecha_inicio = fecha_inicio
         self.paciente = paciente
         self.empleado = empleado

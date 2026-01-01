@@ -2,7 +2,7 @@ from datetime import date
 
 
 class Paciente:
-    def __init__(self, id: int,nombre: str, fecha_nacimiento: date, telefono: str):
+    def __init__(self, id: int, nombre: str, fecha_nacimiento: date, telefono: str):
         self.id = id
         self.nombre = nombre
         self.fecha_nacimiento = fecha_nacimiento

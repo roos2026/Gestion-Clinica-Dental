@@ -9,6 +9,7 @@ class CrearPaciente:
 
     def ejecutar(self, nombre: str, fecha_nacimiento: date, telefono: str):
         paciente = Paciente(
+            id=None,
             nombre=nombre,
             fecha_nacimiento=fecha_nacimiento,
             telefono=telefono
