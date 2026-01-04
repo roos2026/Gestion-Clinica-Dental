@@ -7,8 +7,8 @@ class CrearCitaTratamiento:
     def __init__(self, repositorio: RepositorioCitaTratamiento):
         self.repositorio = repositorio
 
-    def ejecutar(self, cita: Cita, tratamiento: Tratamiento) -> CitaTratamiento:
-        cita_tratamiento = CitaTratamiento(id=None, cita=cita, tratamiento=tratamiento)
+    def ejecutar(self, cita: Cita, tratamiento: Tratamiento, reseña: str) -> CitaTratamiento:
+        cita_tratamiento = CitaTratamiento(id=None, cita=cita, tratamiento=tratamiento, reseña=reseña)
         cita_tratamiento.campos_obligatorios()
         cita_tratamiento.validar()
         self.repositorio.guardar(cita_tratamiento)

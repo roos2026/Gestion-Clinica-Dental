@@ -34,11 +34,12 @@ def crear_cita_tratamiento(
         raise HTTPException(status_code=404, detail="Tratamiento no encontrado")
 
     caso_uso = CrearCitaTratamiento(repo_cita_tratamiento)
-    cita_tratamiento = caso_uso.ejecutar(cita, tratamiento)
+    cita_tratamiento = caso_uso.ejecutar(cita, tratamiento, datos.reseña)
 
     return CitaTratamientoRespuesta(
         cita_id=cita_tratamiento.cita.id,
         tratamiento_id=cita_tratamiento.tratamiento.id,
+        reseña=cita_tratamiento.reseña,
     )
 
 
@@ -50,6 +51,15 @@ def listar_citas_tratamientos(repo_cita_tratamiento: RepositorioCitaTratamiento 
         CitaTratamientoRespuesta(
             cita_id=ct.cita.id,
             tratamiento_id=ct.tratamiento.id,
+            reseña=ct.reseña,
         )
         for ct in citas_tratamientos
     ]
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_cita_tratamiento(
+    id: int,
+    repo_cita_tratamiento: RepositorioCitaTratamiento = Depends(obtener_repositorio_cita_tratamiento)
+):
+    caso_uso = CancelarCitaTratamiento(repo_cita_tratamiento)
+    caso_uso.ejecutar(id)

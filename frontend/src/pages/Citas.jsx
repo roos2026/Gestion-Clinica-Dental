@@ -8,6 +8,11 @@ export default function Citas() {
   const [empleadoId, setEmpleadoId] = useState('')
   const [pacientes, setPacientes] = useState([])
   const [doctores, setDoctores] = useState([])
+  const [tratamientos, setTratamientos] = useState([])
+  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedCitaId, setSelectedCitaId] = useState(null)
+  const [tratamientoId, setTratamientoId] = useState('')
+  const [resena, setResena] = useState('')
 
   useEffect(() => {
     fetchCitas()
@@ -25,12 +30,14 @@ export default function Citas() {
 
   async function fetchCatalogos() {
     try {
-      const [resP, resD] = await Promise.all([
+      const [resP, resD, resT] = await Promise.all([
         api.get('/pacientes/'),
-        api.get('/empleados/')
+        api.get('/empleados/'),
+        api.get('/tratamientos/')
       ])
       setPacientes(resP.data || [])
       setDoctores((resD.data || []).filter(e => (e.rol || '').toLowerCase() === 'doctor'))
+      setTratamientos(resT.data || [])
     } catch (e) {
       console.error(e)
     }
@@ -74,6 +81,29 @@ export default function Citas() {
       fetchCitas()
     } catch (e) {
       alert('Error al cancelar cita')
+    }
+  }
+
+  function abrirModal(id) {
+    setSelectedCitaId(id)
+    setTratamientoId('')
+    setResena('')
+    setModalOpen(true)
+  }
+
+  async function guardarTratamiento(e) {
+    e.preventDefault()
+    try {
+      await api.post('/citatratamientos/', {
+        cita_id: parseInt(selectedCitaId),
+        tratamiento_id: parseInt(tratamientoId),
+        reseña: resena
+      })
+      alert('Tratamiento agregado correctamente')
+      setModalOpen(false)
+    } catch (error) {
+      console.error(error)
+      alert('Error al agregar tratamiento')
     }
   }
 
@@ -134,12 +164,44 @@ export default function Citas() {
                 </div>
               </div>
               <div className="actions">
+                <button onClick={() => abrirModal(c.id)} style={{marginRight: 5}}>+ Tratamiento</button>
                 <button className="btn-danger" onClick={() => cancelar(c.id)}>Cancelar</button>
               </div>
             </div>
           )
         })}
       </div>
+
+      {modalOpen && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex',
+          justifyContent: 'center', alignItems: 'center', zIndex: 1000
+        }}>
+          <div className="card" style={{minWidth: '300px', maxWidth: '500px', backgroundColor: 'white'}}>
+            <h3>Agregar Tratamiento (Cita #{selectedCitaId})</h3>
+            <form onSubmit={guardarTratamiento}>
+              <div className="form-col">
+                <label>Tratamiento</label>
+                <select value={tratamientoId} onChange={e => setTratamientoId(e.target.value)} required>
+                  <option value="">Seleccione...</option>
+                  {tratamientos.map(t => (
+                    <option key={t.id} value={t.id}>{t.nombre} (${t.costo})</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-col" style={{marginTop: 10}}>
+                <label>Reseña</label>
+                <input value={resena} onChange={e => setResena(e.target.value)} placeholder="Observaciones..." />
+              </div>
+              <div className="row" style={{marginTop: 20, justifyContent: 'flex-end'}}>
+                <button type="button" onClick={() => setModalOpen(false)} style={{marginRight: 10}}>Cerrar</button>
+                <button className="primary">Guardar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

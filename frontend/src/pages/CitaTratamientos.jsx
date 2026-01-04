@@ -5,6 +5,7 @@ export default function CitaTratamientos() {
   const [items, setItems] = useState([])
   const [citaId, setCitaId] = useState('')
   const [tratamientoId, setTratamientoId] = useState('')
+  const [resena, setResena] = useState('')
   
   const [citas, setCitas] = useState([])
   const [tratamientos, setTratamientos] = useState([])
@@ -46,14 +47,27 @@ export default function CitaTratamientos() {
     try {
       await api.post('/citatratamientos/', {
         cita_id: parseInt(citaId),
-        tratamiento_id: parseInt(tratamientoId)
+        tratamiento_id: parseInt(tratamientoId),
+        reseña: resena
       })
       setCitaId('')
       setTratamientoId('')
+      setResena('')
       load()
     } catch (error) {
       console.error(error)
       alert('Error al asignar tratamiento')
+    }
+  }
+
+  async function eliminar(id) {
+    if (!confirm('¿Eliminar asignación?')) return
+    try {
+      await api.delete(`/citatratamientos/${id}`)
+      load()
+    } catch (e) {
+      console.error(e)
+      alert('Error al eliminar')
     }
   }
 
@@ -97,6 +111,10 @@ export default function CitaTratamientos() {
               ))}
             </select>
           </div>
+          <div className="form-col field-inline">
+            <label className="small">Reseña</label>
+            <input placeholder="Reseña" value={resena} onChange={e => setResena(e.target.value)} />
+          </div>
           <div className="form-col" style={{alignSelf:'end'}}>
             <button className="primary">Asignar</button>
           </div>
@@ -104,11 +122,15 @@ export default function CitaTratamientos() {
       </div>
 
       <div className="grid" style={{marginTop:12}}>
-        {items.map((item, i) => (
-          <div key={i} className="card list-item">
+        {items.map((item) => (
+          <div key={item.id} className="card list-item">
             <div>
               <div style={{fontWeight:600}}>Cita: {getCitaInfo(item.cita_id)}</div>
               <div className="meta">Tratamiento: {getTratamientoInfo(item.tratamiento_id)}</div>
+              <div className="meta">Reseña: {item.reseña}</div>
+            </div>
+            <div className="actions">
+              <button className="btn-danger" onClick={() => eliminar(item.id)}>Eliminar</button>
             </div>
           </div>
         ))}

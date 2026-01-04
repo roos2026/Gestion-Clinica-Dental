@@ -5,7 +5,7 @@ import Pacientes from './pages/Pacientes'
 import Empleados from './pages/Empleados'
 import Citas from './pages/Citas'
 import Tratamientos from './pages/Tratamientos'
-import CitaTratamientos from './pages/CitaTratamientos'
+
 
 export default function App() {
   return (
@@ -18,7 +18,6 @@ export default function App() {
           <Route path="/empleados" element={<Empleados />} />
           <Route path="/citas" element={<Citas />} />
           <Route path="/tratamientos" element={<Tratamientos />} />
-          <Route path="/cita-tratamientos" element={<CitaTratamientos />} />
         </Routes>
       </main>
     </>

@@ -12,7 +12,8 @@ class RepositorioCitaTratamientoSQLAlchemy(RepositorioCitaTratamiento):
 
         ct_orm = cita_tratamientoORM(
             cita_id=citatratamiento.cita.id,
-            tratamiento_id=citatratamiento.tratamiento.id
+            tratamiento_id=citatratamiento.tratamiento.id,
+            reseña=citatratamiento.reseña
         )
 
         session.add(ct_orm)
@@ -25,7 +26,8 @@ class RepositorioCitaTratamientoSQLAlchemy(RepositorioCitaTratamiento):
 
         resultados = session.query(cita_tratamientoORM).options(
             joinedload(cita_tratamientoORM.cita),
-            joinedload(cita_tratamientoORM.tratamiento)
+            joinedload(cita_tratamientoORM.tratamiento),
+            joinedload(cita_tratamientoORM.reseña)
         ).all()
 
         session.close()
@@ -85,5 +87,6 @@ class RepositorioCitaTratamientoSQLAlchemy(RepositorioCitaTratamiento):
         return CitaTratamiento(
             id=ct_orm.id,
             cita=ct_orm.cita,
-            tratamiento=ct_orm.tratamiento
+            tratamiento=ct_orm.tratamiento,
+            reseña=ct_orm.reseña
         )

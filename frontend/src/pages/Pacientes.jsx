@@ -6,6 +6,7 @@ export default function Pacientes(){
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
   const [fechaNacimiento, setFechaNacimiento] = useState('')
+  const [id, setId] = useState('')
 
   useEffect(()=>{
     fetchPacientes()
@@ -16,29 +17,57 @@ export default function Pacientes(){
     setPacientes(res.data || [])
   }
 
-  async function crear(e){
+  async function guardar(e){
     e.preventDefault()
-    await api.post('/pacientes/', {
-      nombre,
-      telefono,
-      fecha_nacimiento: fechaNacimiento
-    })
+    try {
+      const payload = {
+        nombre,
+        telefono,
+        fecha_nacimiento: fechaNacimiento
+      }
+      if (id) {
+        await api.put(`/pacientes/${id}`, payload)
+      } else {
+        await api.post('/pacientes/', payload)
+      }
+      limpiar()
+      fetchPacientes()
+    } catch (error) {
+      console.error(error)
+      alert('Error al guardar paciente')
+    }
+  }
+
+  function editar(p) {
+    setId(p.id)
+    setNombre(p.nombre)
+    setTelefono(p.telefono)
+    setFechaNacimiento(p.fecha_nacimiento ? p.fecha_nacimiento.split('T')[0] : '')
+  }
+
+  function limpiar() {
+    setId('')
     setNombre('')
     setTelefono('')
     setFechaNacimiento('')
-    fetchPacientes()
   }
+
   async function eliminar(id){
     if(!confirm('Eliminar paciente?')) return
-    await api.delete(`/pacientes/${id}`)
-    fetchPacientes()
+    try {
+      await api.delete(`/pacientes/${id}`)
+      fetchPacientes()
+    } catch (e) {
+      console.error(e)
+      alert('Error al eliminar')
+    }
   }
 
   return (
     <div>
       <h2>Pacientes</h2>
       <div className="card">
-        <form className="row" onSubmit={crear}>
+        <form className="row" onSubmit={guardar}>
           <div className="form-col field-inline">
             <label className="small">Nombre</label>
             <input placeholder="Nombre" value={nombre} onChange={e=>setNombre(e.target.value)} />
@@ -52,7 +81,8 @@ export default function Pacientes(){
             <input type="date" value={fechaNacimiento} onChange={e=>setFechaNacimiento(e.target.value)} />
           </div>
           <div className="form-col" style={{alignSelf:'end'}}>
-            <button className="primary">Crear</button>
+            <button className="primary">{id ? 'Actualizar' : 'Crear'}</button>
+            {id && <button type="button" onClick={limpiar} style={{marginLeft: 10}}>Cancelar</button>}
           </div>
         </form>
       </div>
@@ -65,7 +95,7 @@ export default function Pacientes(){
               <div className="meta">{p.fecha_nacimiento} • {p.telefono}</div>
             </div>
             <div className="actions">
-              <button className="ghost" onClick={()=>alert('Editar paciente no implementado')}>Editar</button>
+              <button onClick={()=>editar(p)}>Editar</button>
               <button className="btn-danger" onClick={()=>eliminar(p.id)}>Eliminar</button>
             </div>
           </div>

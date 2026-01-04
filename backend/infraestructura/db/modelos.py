@@ -3,9 +3,6 @@ from sqlalchemy.orm import relationship
 
 from infraestructura.db.base import Base
 
-
-
-
 class PacienteORM(Base):
     __tablename__ = "pacientes"
 
@@ -37,6 +34,7 @@ class cita_tratamientoORM(Base):
     id = Column(Integer, primary_key=True)
     cita_id = Column(Integer, ForeignKey("citas.id"))
     tratamiento_id = Column(Integer, ForeignKey("tratamientos.id"))
+    reseña = Column(String, nullable=True)
 
     cita = relationship("CitaORM", backref="cita_tratamientos_link")
     tratamiento = relationship("TratamientoORM", backref="cita_tratamientos_link")

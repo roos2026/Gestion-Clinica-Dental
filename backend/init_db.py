@@ -9,7 +9,7 @@ from infraestructura.db.modelos import (
     EmpleadoORM,
     TratamientoORM,
     CitaORM,
-    cita_tratamiento
+    cita_tratamientoORM
 )
 
 if __name__ == "__main__":
