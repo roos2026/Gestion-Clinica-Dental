@@ -9,6 +9,17 @@ class RepositorioEmpleadoSQLAlchemy(RepositorioEmpleado):
     def guardar(self, empleado: Empleado) -> None:
         session = SessionLocal()
 
+        if empleado.id is not None:
+            empleado_orm = session.query(EmpleadoORM).filter_by(id=empleado.id).first()
+            if empleado_orm:
+                empleado_orm.nombre = empleado.nombre
+                empleado_orm.rol = empleado.rol
+                empleado_orm.salario = empleado.salario
+                empleado_orm.telefono = empleado.telefono
+                session.commit()
+                session.close()
+                return
+
         empleado_orm = EmpleadoORM(
             nombre=empleado.nombre,
             rol=empleado.rol,

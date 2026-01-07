@@ -8,7 +8,7 @@ class ActualizarTratamiento:
     def ejecutar(self, tratamiento_id: int, nombre, duracion, costo):
         tratamiento = self.repositorio.obtener_por_id(tratamiento_id)   
 
-        if tratamiento in None:
+        if tratamiento is None:
             raise ValueError("Tratamiento no encontrado")
         
         tratamiento.nombre =nombre

@@ -9,6 +9,16 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
     def guardar(self, paciente: Paciente) -> None:
         session = SessionLocal()
 
+        if paciente.id is not None: 
+            paciente_orm = session.query(PacienteORM).filter_by(id=paciente.id).first()
+            if paciente_orm:
+                paciente_orm.nombre = paciente.nombre
+                paciente_orm.fecha_nacimiento = paciente.fecha_nacimiento
+                paciente_orm.telefono = paciente.telefono
+                session.commit()
+                session.close()
+                return
+
         paciente_orm = PacienteORM(
             nombre=paciente.nombre,
             fecha_nacimiento=paciente.fecha_nacimiento,
@@ -22,6 +32,7 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
 
     def obtener_por_id(self, paciente_id: int):
         session = SessionLocal()
+
 
         paciente_orm = session.query(PacienteORM).filter_by(id=paciente_id).first()
         session.close()

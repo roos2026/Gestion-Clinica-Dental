@@ -17,7 +17,7 @@ class ActualizarEmpleado:
         empleado.salario = salario
         empleado.telefono = telefono
 
-        empleado.validar()
+        empleado._validar()
 
         self.repositorio.guardar(empleado)
         

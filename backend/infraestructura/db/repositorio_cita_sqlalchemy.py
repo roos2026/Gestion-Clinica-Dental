@@ -11,11 +11,23 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
     def guardar(self, cita: Cita) -> None:
         session = SessionLocal()
 
+        if cita.id is not None:
+            cita_orm = session.query(CitaORM).filter_by(id=cita.id).first()
+            cita_orm.fecha_inicio = cita.fecha_inicio
+            cita_orm.paciente_id = cita.paciente.id
+            cita_orm.doctor_id = cita.empleado.id
+            session.commit()
+            session.close()
+            return
+
+
         cita_orm = CitaORM(
             fecha_inicio=cita.fecha_inicio,
             paciente_id=cita.paciente.id,
             doctor_id=cita.empleado.id,
         )
+
+        
 
        
        

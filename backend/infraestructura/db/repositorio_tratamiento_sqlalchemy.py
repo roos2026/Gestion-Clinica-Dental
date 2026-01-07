@@ -8,6 +8,16 @@ class RepositorioTratamientoSQLAlchemy(RepositorioTratamiento):
     def guardar(self, tratamiento: Tratamiento) -> None:
         session = SessionLocal()
 
+        if tratamiento.id is not None:
+            tratamiento_orm = session.query(TratamientoORM).filter_by(id=tratamiento.id).first()
+            if tratamiento_orm:
+                tratamiento_orm.nombre = tratamiento.nombre
+                tratamiento_orm.costo = tratamiento.costo
+                tratamiento_orm.duracion = tratamiento.duracion
+                session.commit()
+                session.close()
+                return
+
         tratamiento_orm = TratamientoORM(
             nombre=tratamiento.nombre,
             costo=tratamiento.costo,

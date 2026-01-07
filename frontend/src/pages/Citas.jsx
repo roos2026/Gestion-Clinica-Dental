@@ -162,6 +162,11 @@ export default function Citas() {
                 <div className="meta">
                   Paciente: <b>{paciente?.nombre || '...'}</b> • Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {c.estado}
                 </div>
+                {c.tratamientos && c.tratamientos.length > 0 && (
+                  <div className="meta" style={{ marginTop: 4, color: '#555' }}>
+                    Tratamientos: {c.tratamientos.map(t => t.nombre).join(', ')}
+                  </div>
+                )}
               </div>
               <div className="actions">
                 <button onClick={() => abrirModal(c.id)} style={{marginRight: 5}}>+ Tratamiento</button>

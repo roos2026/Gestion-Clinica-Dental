@@ -9,6 +9,7 @@ class RepositorioCitaTratamientoSQLAlchemy(RepositorioCitaTratamiento):
 
     def guardar(self, citatratamiento: CitaTratamiento) -> None:
         session = SessionLocal()
+        
 
         ct_orm = cita_tratamientoORM(
             cita_id=citatratamiento.cita.id,
