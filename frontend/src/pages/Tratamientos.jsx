@@ -82,7 +82,7 @@ export default function Tratamientos(){
         {items.map(t=> (
           <div key={t.id} className="card list-item">
             <div>
-              <div style={{fontWeight:600}}>{t.nombre}</div>
+              <div style={{fontWeight:600}}>Nombre: {t.nombre}</div>
               <div className="meta">Costo: ${t.costo} • Duración: {t.duracion} min</div>
             </div>
             <div className="actions">

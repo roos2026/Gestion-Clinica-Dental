@@ -157,7 +157,7 @@ export default function Citas() {
             <div key={c.id} className="card list-item">
               <div>
                 <div style={{ fontWeight: 600 }}>
-                  {new Date(c.fecha_inicio).toLocaleString()}
+                  Fecha: {new Date(c.fecha_inicio).toLocaleString()}
                 </div>
                 <div className="meta">
                   Paciente: <b>{paciente?.nombre || '...'}</b> • Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {c.estado}

@@ -100,7 +100,7 @@ export default function HistorialClinico() {
             >
               <div>
                 <div style={{ fontWeight: 600, fontSize: '1.1em', marginBottom: 4 }}>
-                  {new Date(cita.fecha_inicio).toLocaleString()}
+                  Fecha: {new Date(cita.fecha_inicio).toLocaleString()}
                 </div>
                 <div className="meta">
                   Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {cita.estado} <span style={{fontSize:'0.8em', color:'#888'}}>(Click para ver detalles)</span>

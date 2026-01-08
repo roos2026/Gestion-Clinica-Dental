@@ -90,8 +90,8 @@ export default function Empleados(){
         {items.map(i=> (
           <div key={i.id} className="card list-item">
             <div>
-              <div style={{fontWeight:600}}>{i.nombre}</div>
-              <div className="meta">{i.rol} • ${i.salario} • {i.telefono}</div>
+              <div style={{fontWeight:600}}>Nombre: {i.nombre}</div>
+              <div className="meta">Rol: {i.rol} • Salario: ${i.salario} • Teléfono: {i.telefono}</div>
             </div>
             <div className="actions">
               <button onClick={()=>editar(i)}>Editar</button>

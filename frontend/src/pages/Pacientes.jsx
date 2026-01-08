@@ -91,8 +91,8 @@ export default function Pacientes(){
         {pacientes.map(p => (
           <div key={p.id} className="card list-item">
             <div>
-              <div style={{fontWeight:600}}>{p.nombre}</div>
-              <div className="meta">{p.fecha_nacimiento} • {p.telefono}</div>
+              <div style={{fontWeight:600}}>Nombre: {p.nombre}</div>
+              <div className="meta">Fecha Nac: {p.fecha_nacimiento} • Teléfono: {p.telefono}</div>
             </div>
             <div className="actions">
               <button onClick={()=>editar(p)}>Editar</button>
