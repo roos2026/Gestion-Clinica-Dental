@@ -29,7 +29,7 @@ class CrearCita:
         if fecha_inicio < datetime.now():
             raise CitaEnPasadoError("No se pueden crear citas en el pasado")
 
-        cita = Cita(id=None, fecha_inicio=fecha_inicio, paciente=paciente, empleado=empleado, estado="activa")
+        cita = Cita(id=None, fecha_inicio=fecha_inicio, paciente=paciente, empleado=empleado, estado="Activa")
 
         # Validar solapamiento
         citas_empleado = self.repo_cita.obtener_citas_del_doctor(empleado_id)

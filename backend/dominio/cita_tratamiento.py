@@ -10,8 +10,7 @@ class CitaTratamiento:
 
 
     def validar(self):
-        if self.cita.estado != "activa":
-            raise ValueError("La cita debe estar activada para asignar un tratamiento")
+        pass
         
     def campos_obligatorios(self):
         if not self.cita or not self.tratamiento:

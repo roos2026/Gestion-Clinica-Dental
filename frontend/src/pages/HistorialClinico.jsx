@@ -90,6 +90,7 @@ export default function HistorialClinico() {
           const doctor = doctores.find(d => d.id === cita.empleado_id)
           const isExpanded = expandedCitaId === cita.id
           const related = citaTratamientos.filter(ct => ct.cita_id === cita.id)
+          const estado = cita.estado || 'Activa'
 
           return (
             <div 
@@ -103,7 +104,7 @@ export default function HistorialClinico() {
                   Fecha: {new Date(cita.fecha_inicio).toLocaleString()}
                 </div>
                 <div className="meta">
-                  Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {cita.estado} <span style={{fontSize:'0.8em', color:'#888'}}>(Click para ver detalles)</span>
+                  Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {estado} <span style={{fontSize:'0.8em', color:'#888'}}>(Click para ver detalles)</span>
                 </div>
 
                 {isExpanded && (

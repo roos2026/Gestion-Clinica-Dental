@@ -13,6 +13,9 @@ export default function Citas() {
   const [selectedCitaId, setSelectedCitaId] = useState(null)
   const [tratamientoId, setTratamientoId] = useState('')
   const [resena, setResena] = useState('')
+  const [historial, setHistorial] = useState([])
+  const [citaTratamientos, setCitaTratamientos] = useState([])
+  const [activeTab, setActiveTab] = useState('agregar')
 
   useEffect(() => {
     fetchCitas()
@@ -77,10 +80,30 @@ export default function Citas() {
   async function cancelar(id) {
     if (!confirm('¿Cancelar cita?')) return
     try {
-      await api.delete(`/citas/${id}`)
+      const cita = citas.find(c => c.id === id)
+      await api.put(`/citas/${id}`, {
+        fecha_inicio: cita.fecha_inicio,
+        paciente_id: cita.paciente_id,
+        empleado_id: cita.empleado_id,
+        estado: 'Cancelada'
+      })
       fetchCitas()
     } catch (e) {
+      console.error(e)
       alert('Error al cancelar cita')
+    }
+  }
+
+  async function fetchHistorialDetails(pId) {
+    try {
+      const citasPaciente = citas.filter(c => c.paciente_id === pId)
+      citasPaciente.sort((a, b) => new Date(b.fecha_inicio) - new Date(a.fecha_inicio))
+      setHistorial(citasPaciente)
+
+      const res = await api.get('/citatratamientos/')
+      setCitaTratamientos(res.data || [])
+    } catch (e) {
+      console.error(e)
     }
   }
 
@@ -88,7 +111,13 @@ export default function Citas() {
     setSelectedCitaId(id)
     setTratamientoId('')
     setResena('')
+    setActiveTab('agregar')
     setModalOpen(true)
+    
+    const cita = citas.find(c => c.id === id)
+    if (cita) {
+      fetchHistorialDetails(cita.paciente_id)
+    }
   }
 
   async function guardarTratamiento(e) {
@@ -152,15 +181,16 @@ export default function Citas() {
         {citas.map(c => {
           const paciente = pacientes.find(p => p.id === c.paciente_id)
           const doctor = doctores.find(d => d.id === c.empleado_id)
+          const estado = c.estado || 'Activa'
 
           return (
-            <div key={c.id} className="card list-item">
+            <div key={c.id} className="card list-item" style={{ backgroundColor: estado === 'Cancelada' ? '#ffebee' : 'white' }}>
               <div>
                 <div style={{ fontWeight: 600 }}>
                   Fecha: {new Date(c.fecha_inicio).toLocaleString()}
                 </div>
                 <div className="meta">
-                  Paciente: <b>{paciente?.nombre || '...'}</b> • Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {c.estado}
+                  Paciente: <b>{paciente?.nombre || '...'}</b> • Doctor: <b>{doctor?.nombre || '...'}</b> • Estado: {estado}
                 </div>
                 {c.tratamientos && c.tratamientos.length > 0 && (
                   <div className="meta" style={{ marginTop: 4, color: '#555' }}>
@@ -170,7 +200,9 @@ export default function Citas() {
               </div>
               <div className="actions">
                 <button onClick={() => abrirModal(c.id)} style={{marginRight: 5}}>+ Tratamiento</button>
-                <button className="btn-danger" onClick={() => cancelar(c.id)}>Cancelar</button>
+                {estado !== 'Cancelada' && (
+                  <button className="btn-danger" onClick={() => cancelar(c.id)}>Cancelar</button>
+                )}
               </div>
             </div>
           )
@@ -183,27 +215,84 @@ export default function Citas() {
           backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex',
           justifyContent: 'center', alignItems: 'center', zIndex: 1000
         }}>
-          <div className="card" style={{minWidth: '300px', maxWidth: '500px', backgroundColor: 'white'}}>
-            <h3>Agregar Tratamiento (Cita #{selectedCitaId})</h3>
-            <form onSubmit={guardarTratamiento}>
-              <div className="form-col">
-                <label>Tratamiento</label>
-                <select value={tratamientoId} onChange={e => setTratamientoId(e.target.value)} required>
-                  <option value="">Seleccione...</option>
-                  {tratamientos.map(t => (
-                    <option key={t.id} value={t.id}>{t.nombre} (${t.costo})</option>
-                  ))}
-                </select>
+          <div className="card" style={{minWidth: '300px', maxWidth: '700px', width: '100%', backgroundColor: 'white', maxHeight: '90vh', overflowY: 'auto'}}>
+            
+            <div style={{ display: 'flex', marginBottom: 15, borderBottom: '1px solid #ccc' }}>
+              <button 
+                type="button"
+                onClick={() => setActiveTab('agregar')}
+                style={{ flex: 1, padding: 10, background: activeTab === 'agregar' ? '#eee' : 'white', border: 'none', borderBottom: activeTab === 'agregar' ? '2px solid #333' : 'none', cursor: 'pointer', fontWeight: 'bold' }}
+              >
+                Agregar Tratamiento
+              </button>
+              <button 
+                type="button"
+                onClick={() => setActiveTab('historial')}
+                style={{ flex: 1, padding: 10, background: activeTab === 'historial' ? '#eee' : 'white', border: 'none', borderBottom: activeTab === 'historial' ? '2px solid #333' : 'none', cursor: 'pointer', fontWeight: 'bold' }}
+              >
+                Historial Paciente
+              </button>
+            </div>
+
+            {activeTab === 'agregar' ? (
+              <>
+                <h3>Agregar Tratamiento (Cita #{selectedCitaId})</h3>
+                <form onSubmit={guardarTratamiento}>
+                  <div className="form-col">
+                    <label>Tratamiento</label>
+                    <select value={tratamientoId} onChange={e => setTratamientoId(e.target.value)} required>
+                      <option value="">Seleccione...</option>
+                      {tratamientos.map(t => (
+                        <option key={t.id} value={t.id}>{t.nombre} (${t.costo})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-col" style={{marginTop: 10}}>
+                    <label>Reseña</label>
+                    <input value={resena} onChange={e => setResena(e.target.value)} placeholder="Observaciones..." />
+                  </div>
+                  <div className="row" style={{marginTop: 20, justifyContent: 'flex-end'}}>
+                    <button type="button" onClick={() => setModalOpen(false)} style={{marginRight: 10}}>Cerrar</button>
+                    <button className="primary">Guardar</button>
+                  </div>
+                </form>
+              </>
+            ) : (
+              <div style={{textAlign: 'left'}}>
+                <h3>Historial del Paciente</h3>
+                {historial.length === 0 ? <p>No hay historial previo.</p> : (
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+                    {historial.map(h => {
+                      const related = citaTratamientos.filter(ct => ct.cita_id === h.id)
+                      const doc = doctores.find(d => d.id === h.empleado_id)
+                      const estadoH = h.estado || 'Activa'
+                      return (
+                        <div key={h.id} style={{border: '1px solid #eee', padding: 10, borderRadius: 5, backgroundColor: estadoH === 'Cancelada' ? '#ffebee' : '#f9f9f9'}}>
+                          <div style={{fontWeight: 'bold', fontSize: '0.9em'}}>
+                            {new Date(h.fecha_inicio).toLocaleString()} - {doc?.nombre} ({estadoH})
+                          </div>
+                          {related.length > 0 && (
+                            <ul style={{margin: '5px 0 0 20px', fontSize: '0.85em', color: '#555'}}>
+                              {related.map(r => {
+                                const t = tratamientos.find(x => x.id === r.tratamiento_id)
+                                return (
+                                  <li key={r.id}>
+                                    {t?.nombre} {r.reseña && <span style={{fontStyle: 'italic'}}> - "{r.reseña}"</span>}
+                                  </li>
+                                )
+                              })}
+                            </ul>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                <div style={{marginTop: 20, textAlign: 'right'}}>
+                  <button type="button" onClick={() => setModalOpen(false)}>Cerrar</button>
+                </div>
               </div>
-              <div className="form-col" style={{marginTop: 10}}>
-                <label>Reseña</label>
-                <input value={resena} onChange={e => setResena(e.target.value)} placeholder="Observaciones..." />
-              </div>
-              <div className="row" style={{marginTop: 20, justifyContent: 'flex-end'}}>
-                <button type="button" onClick={() => setModalOpen(false)} style={{marginRight: 10}}>Cerrar</button>
-                <button className="primary">Guardar</button>
-              </div>
-            </form>
+            )}
           </div>
         </div>
       )}

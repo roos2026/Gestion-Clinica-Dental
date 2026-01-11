@@ -3,6 +3,7 @@ from api.schemas.cita import CitaCrear, CitaRespuesta
 from casos_de_uso.cita.crear_cita import CrearCita
 from casos_de_uso.cita.listar_citas import ListarCitas
 from casos_de_uso.cita.cancelar_cita import CancelarCita
+from casos_de_uso.cita.actualizar_cita import ActualizarCita
 from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from casos_de_uso.paciente.repositorio_paciente import RepositorioPaciente
 from casos_de_uso.empleado.repositorio_empleado import RepositorioEmpleado
@@ -71,4 +72,34 @@ def cancelar_cita(cita_id: int, repo_cita: RepositorioCita = Depends(obtener_rep
         caso_uso = CancelarCita(repo_cita)
         caso_uso.ejecutar(cita_id)
     except CitaNoEncontradaError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+class CitaActualizar(CitaCrear):
+    estado: str | None = None
+
+@router.put("/{cita_id}", response_model=CitaRespuesta)
+def actualizar_cita(
+    cita_id: int,
+    datos: CitaActualizar,
+    repo_cita: RepositorioCita = Depends(obtener_repositorio_cita),
+    repo_paciente: RepositorioPaciente = Depends(obtener_repositorio_paciente),
+    repo_empleado: RepositorioEmpleado = Depends(obtener_repositorio_empleado),
+):
+    try:
+        caso_uso = ActualizarCita(repo_cita, repo_paciente, repo_empleado)
+        cita = caso_uso.ejecutar(
+            id=cita_id,
+            fecha_inicio=datos.fecha_inicio,
+            paciente_id=datos.paciente_id,
+            empleado_id=datos.empleado_id,
+            estado=datos.estado,
+        )
+        return CitaRespuesta(
+            id=cita.id,
+            fecha_inicio=cita.fecha_inicio,
+            paciente_id=cita.paciente.id,
+            empleado_id=cita.empleado.id,
+            estado=cita.estado,
+        )
+    except (CitaNoEncontradaError, PacienteNoEncontradoError, EmpleadoNoEncontradoError) as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

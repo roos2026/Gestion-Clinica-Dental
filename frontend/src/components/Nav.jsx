@@ -11,9 +11,9 @@ export default function Nav(){
       <nav>
         <Link to="/pacientes">Pacientes</Link>
         <Link to="/empleados">Empleados</Link>
-        <Link to="/citas">Citas</Link>
         <Link to="/tratamientos">Tratamientos</Link>
-        <Link to="/historial-clinico">Historial Clínico</Link>
+        <Link to="/citas">Citas</Link>
+    
         
       </nav>
     </header>

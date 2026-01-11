@@ -10,7 +10,4 @@ class CancelarCitaTratamiento:
         if cita_tratamiento is None:
             raise CitaTratamientoNoEncontradoError(f"El tratamiento asignado con id {id} no existe")
 
-        if cita_tratamiento.cita.estado != "activa":
-            raise ValueError("No se puede eliminar un tratamiento de una cita que no está activa")
-
         self.repositorio.eliminar(id)

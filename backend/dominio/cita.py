@@ -5,7 +5,7 @@ from dominio.paciente import Paciente
 
 
 class Cita:
-    def __init__( self, id: int, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "activa"):
+    def __init__( self, id: int, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "Activa"):
         self.id = id
         self.fecha_inicio = fecha_inicio
         self.paciente = paciente
@@ -24,7 +24,7 @@ class Cita:
         return self.fecha_inicio + timedelta(hours=1)
     
     def cancelar(self):
-        self.estado = "cancelada"
+        self.estado = "Cancelada"
     
     def finalizar(self):
-        self.estado = "finalizada"
+        self.estado = "Finalizada"

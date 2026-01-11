@@ -27,4 +27,4 @@ class CitaRespuesta(BaseModel):
     fecha_inicio: datetime
     paciente_id: int
     empleado_id: int
-    estado: str
+   
