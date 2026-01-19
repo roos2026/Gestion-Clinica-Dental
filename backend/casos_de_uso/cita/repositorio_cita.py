@@ -21,4 +21,7 @@ class RepositorioCita(ABC):
     def obtener_por_id(self, id: int) -> Cita | None:
         pass
 
+    @abstractmethod
+    def eliminar(self, id: int) -> None:
+        pass
     

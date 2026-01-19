@@ -8,6 +8,7 @@ from casos_de_uso.paciente.listar_pacientes import ListarPacientes
 from casos_de_uso.paciente.eliminar_paciente import EliminarPaciente
 from casos_de_uso.paciente.actualizar_paciente import ActualizarPaciente
 from infraestructura.di_container import obtener_repositorio_paciente
+from dominio.excepciones import PacienteNoEncontradoError, FechaInvalidaError, ValorInvalidoError
 
 router = APIRouter(
     prefix="/pacientes",
@@ -22,7 +23,13 @@ def crear_paciente(datos: PacienteCrear, repo: RepositorioPaciente = Depends(obt
     paciente = caso_uso.ejecutar(
         nombre=datos.nombre,
         fecha_nacimiento=datos.fecha_nacimiento,
-        telefono=datos.telefono
+        genero=datos.genero,
+        email=datos.email,
+        telefono=datos.telefono,
+        direccion=datos.direccion,
+        documento_tipo=datos.documento_tipo,
+        documento_numero=datos.documento_numero,
+        observaciones=datos.observaciones
     )
 
     return paciente
@@ -52,14 +59,11 @@ def obtener_paciente(paciente_id: int, repo: RepositorioPaciente = Depends(obten
     status_code=status.HTTP_204_NO_CONTENT
 )
 def eliminar_paciente(paciente_id: int, repo: RepositorioPaciente = Depends(obtener_repositorio_paciente)):
-    caso_obtener = ObtenerPaciente(repo)
-    paciente = caso_obtener.ejecutar(paciente_id)
-
-    if not paciente:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Paciente no encontrado")
-
-    caso_eliminar = EliminarPaciente(repo)
-    caso_eliminar.ejecutar(paciente_id)
+    try:
+        caso_eliminar = EliminarPaciente(repo)
+        caso_eliminar.ejecutar(paciente_id)
+    except PacienteNoEncontradoError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.put(
@@ -74,10 +78,18 @@ def actualizar_paciente(paciente_id: int, datos: PacienteCrear, repo: Repositori
             paciente_id=paciente_id,
             nombre=datos.nombre,
             fecha_nacimiento=datos.fecha_nacimiento,
-            telefono=datos.telefono
+            genero=datos.genero,
+            email=datos.email,
+            telefono=datos.telefono,
+            direccion=datos.direccion,
+            documento_tipo=datos.documento_tipo,
+            documento_numero=datos.documento_numero,
+            observaciones=datos.observaciones
         )
 
         return paciente
 
-    except ValueError as e:
+    except PacienteNoEncontradoError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except (FechaInvalidaError, ValorInvalidoError) as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

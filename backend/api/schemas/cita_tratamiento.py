@@ -3,9 +3,11 @@ from pydantic import BaseModel
 class CitaTratamientoCrear(BaseModel):
     cita_id: int
     tratamiento_id: int
-    reseña: str 
 
 class CitaTratamientoRespuesta(BaseModel):
+    id: int
     cita_id: int
     tratamiento_id: int
-    reseña: str
+
+    class Config:
+        from_attributes = True

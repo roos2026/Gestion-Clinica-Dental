@@ -5,8 +5,10 @@ Ejecutar una sola vez antes de usar la API.
 
 from infraestructura.db.base import engine, Base
 from infraestructura.db.modelos import (
+    PersonaORM,
     PacienteORM,
-    EmpleadoORM,
+    DoctorORM,
+    UsuarioORM,
     TratamientoORM,
     CitaORM,
     cita_tratamientoORM

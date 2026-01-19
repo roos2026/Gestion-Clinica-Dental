@@ -1,30 +1,21 @@
-""" Qué debe contener (concepto)
-
-Datos que entran por HTTP
-
-Datos que salen por HTTP
-
-Qué NO debe contener
-
-reglas
-
-lógica
-
-imports del dominio """
-
 from pydantic import BaseModel
 from datetime import datetime
-
-
+from typing import Optional
 
 class CitaCrear(BaseModel):
-    fecha_inicio: datetime
+    fecha_hora: datetime
     paciente_id: int
-    empleado_id: int
-    
+    doctor_id: int
+    motivo_consulta: str
+    diagnostico: Optional[str] = None
+
 class CitaRespuesta(BaseModel):
     id: int
-    fecha_inicio: datetime
+    fecha_hora: datetime
     paciente_id: int
-    empleado_id: int
-   
+    doctor_id: int
+    motivo_consulta: str
+    diagnostico: Optional[str] = None
+
+    class Config:
+        from_attributes = True

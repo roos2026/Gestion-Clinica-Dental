@@ -64,7 +64,7 @@ export default function Pacientes(){
   }
 
   return (
-    <div>
+    <div className="container">
       <h2>Pacientes</h2>
       <div className="card">
         <form className="row" onSubmit={guardar}>

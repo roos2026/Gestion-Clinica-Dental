@@ -8,6 +8,7 @@ from casos_de_uso.tratamiento.listar_tratamientos import ListarTratamientos
 from casos_de_uso.tratamiento.eliminar_tratamiento import EliminarTratamiento
 from casos_de_uso.tratamiento.actualizar_tratamiento import ActualizarTratamiento
 from infraestructura.di_container import obtener_repositorio_tratamiento
+from dominio.excepciones import TratamientoNoEncontradoError, ValorInvalidoError
 
 router = APIRouter(
     prefix="/tratamientos",
@@ -52,13 +53,11 @@ def obtener_tratamiento(tratamiento_id: int, repo: RepositorioTratamiento = Depe
     status_code=status.HTTP_204_NO_CONTENT
 )
 def eliminar_tratamiento(tratamiento_id: int, repo: RepositorioTratamiento = Depends(obtener_repositorio_tratamiento)):
-    caso_obtener = ObtenerTratamiento(repo)
-    tratamiento = caso_obtener.ejecutar(tratamiento_id)
-    if not tratamiento:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tratamiento no encontrado")
-
-    caso_eliminar = EliminarTratamiento(repo)
-    caso_eliminar.ejecutar(tratamiento_id)
+    try:
+        caso_eliminar = EliminarTratamiento(repo)
+        caso_eliminar.ejecutar(tratamiento_id)
+    except TratamientoNoEncontradoError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 @router.put(
     "/{tratamiento_id}",
@@ -77,5 +76,7 @@ def actualizar_tratamiento(tratamiento_id: int, datos: TratamientoCrear, repo: R
 
         return tratamiento
 
-    except ValueError as e:
+    except TratamientoNoEncontradoError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValorInvalidoError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

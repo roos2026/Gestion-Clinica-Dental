@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routers import citas, pacientes, empleados, tratamientos, cita_tratamiento
-
+from api.routers import citas, pacientes, tratamientos, cita_tratamiento, personas
+from api.routers import doctor, usuarios
 app = FastAPI()
 
 # Permitir solicitudes desde el frontend en desarrollo (Vite usa por defecto 5173)
@@ -22,6 +22,8 @@ app.add_middleware(
 
 app.include_router(citas.router)
 app.include_router(pacientes.router)
-app.include_router(empleados.router)
+app.include_router(doctor.router)
 app.include_router(tratamientos.router)
 app.include_router(cita_tratamiento.router)
+app.include_router(personas.router)
+app.include_router(usuarios.router)

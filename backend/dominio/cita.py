@@ -1,30 +1,22 @@
-from datetime import datetime, timedelta
-from dominio.empleado import Empleado
+from datetime import datetime
+from dominio.doctor import Doctor
 from dominio.paciente import Paciente
+from dominio.excepciones import CitaEnPasadoError
 
 
 
 class Cita:
-    def __init__( self, id: int, fecha_inicio: datetime, paciente: Paciente, empleado: Empleado, estado: str = "Activa"):
+    def __init__( self, id: int, paciente: Paciente, doctor: Doctor, fecha_hora: datetime,   motivo_consulta: str, diagnostico: str):
         self.id = id
-        self.fecha_inicio = fecha_inicio
         self.paciente = paciente
-        self.empleado = empleado
-        self.estado = estado
+        self.doctor = doctor
+        self.fecha_hora = fecha_hora
+        self.motivo_consulta = motivo_consulta
+        self.diagnostico = diagnostico 
+
         self._validar()
   
 
     def _validar(self):
-        if self.fecha_inicio < datetime.now():
-            raise ValueError("La cita no puede ser en el pasado")
-        if self.empleado.rol.lower() != "doctor":
-            raise ValueError("Solo un doctor puede atender una cita")
-        
-    def fecha_fin(self) -> datetime:
-        return self.fecha_inicio + timedelta(hours=1)
-    
-    def cancelar(self):
-        self.estado = "Cancelada"
-    
-    def finalizar(self):
-        self.estado = "Finalizada"
+        if self.fecha_hora < datetime.now():
+            raise CitaEnPasadoError("La fecha y hora de la cita no puede ser en el pasado")

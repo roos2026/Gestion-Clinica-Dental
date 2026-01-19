@@ -7,10 +7,11 @@ from infraestructura.di_container import (
 )
 from casos_de_uso.cita_tratamiento.crear_CitaTratamiento import CrearCitaTratamiento
 from casos_de_uso.cita_tratamiento.listar_CitaTratamientos import ListarCitaTratamientos
-from casos_de_uso.cita_tratamiento.cancelar_CitaTratamiento import CancelarCitaTratamiento
+from casos_de_uso.cita_tratamiento.eliminar_CitaTratamiento import CancelarCitaTratamiento
 from casos_de_uso.cita_tratamiento.repositorio_CitaTratamiento import RepositorioCitaTratamiento
 from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from casos_de_uso.tratamiento.repositorio_tratamiento import RepositorioTratamiento
+from dominio.excepciones import CitaNoEncontradaError, TratamientoNoEncontradoError
 
 
 router = APIRouter(
@@ -25,22 +26,19 @@ def crear_cita_tratamiento(
     repo_cita: RepositorioCita = Depends(obtener_repositorio_cita),
     repo_tratamiento: RepositorioTratamiento = Depends(obtener_repositorio_tratamiento),
 ):
-    cita = repo_cita.obtener_por_id(datos.cita_id)
-    tratamiento = repo_tratamiento.obtener_por_id(datos.tratamiento_id)
-
-    if not cita:
-        raise HTTPException(status_code=404, detail="Cita no encontrada")
-    if not tratamiento:
-        raise HTTPException(status_code=404, detail="Tratamiento no encontrado")
-
-    caso_uso = CrearCitaTratamiento(repo_cita_tratamiento)
-    cita_tratamiento = caso_uso.ejecutar(cita, tratamiento, datos.reseña)
-
-    return CitaTratamientoRespuesta(
-        cita_id=cita_tratamiento.cita.id,
-        tratamiento_id=cita_tratamiento.tratamiento.id,
-        reseña=cita_tratamiento.reseña,
-    )
+    try:
+        caso_uso = CrearCitaTratamiento(repo_cita_tratamiento, repo_cita, repo_tratamiento)
+        cita_tratamiento = caso_uso.ejecutar(datos.cita_id, datos.tratamiento_id)
+    
+        return CitaTratamientoRespuesta(
+            id=cita_tratamiento.id,
+            cita_id=cita_tratamiento.cita.id,
+            tratamiento_id=cita_tratamiento.tratamiento.id,
+        )
+    except (CitaNoEncontradaError, TratamientoNoEncontradoError) as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @router.get("/", response_model=list[CitaTratamientoRespuesta])
@@ -49,9 +47,9 @@ def listar_citas_tratamientos(repo_cita_tratamiento: RepositorioCitaTratamiento 
     citas_tratamientos = caso_uso.ejecutar()
     return [
         CitaTratamientoRespuesta(
+            id=ct.id,
             cita_id=ct.cita.id,
             tratamiento_id=ct.tratamiento.id,
-            reseña=ct.reseña,
         )
         for ct in citas_tratamientos
     ]
