@@ -1,11 +1,13 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Nav from './components/Nav'
-import Pacientes from './pages/Pacientes'
-import Empleados from './pages/Empleados'
-import Citas from './pages/Citas'
-import Tratamientos from './pages/Tratamientos'
-import HistorialClinico from './pages/HistorialClinico'
+import RegistroPersona from './pages/RegistroPersona'
+import RegistroPaciente from './pages/RegistroPaciente'
+import RegistroDoctor from './pages/RegistroDoctor'
+import RegistroTratamiento from './pages/RegistroTratamiento'
+import RegistroCita from './pages/RegistroCita'
+import DetalleCita from './pages/DetalleCita'
+
 
 
 export default function App() {
@@ -62,12 +64,15 @@ export default function App() {
       <Nav />
       <main>
         <Routes>
-          <Route path="/" element={<Pacientes />} />
-          <Route path="/pacientes" element={<Pacientes />} />
-          <Route path="/empleados" element={<Empleados />} />
-          <Route path="/citas" element={<Citas />} />
-          <Route path="/tratamientos" element={<Tratamientos />} />
-          <Route path="/historial-clinico" element={<HistorialClinico />} />
+          <Route path="/" element={<RegistroPersona />} />
+          <Route path="/registro-persona" element={<RegistroPersona />} />"
+          <Route path="/Pacientes" element={<RegistroPaciente />} />"
+          <Route path="/Doctores" element={<RegistroDoctor />} />"
+          <Route path="/Tratamientos" element={<RegistroTratamiento />} />"
+          <Route path="/Citas" element={<RegistroCita />} />"
+          <Route path="/citas/:id/detalle" element={<DetalleCita />} />"
+          
+          
         </Routes>
       </main>
     </>

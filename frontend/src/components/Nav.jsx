@@ -9,8 +9,9 @@ export default function Nav(){
         <div className="title">Gestión Clínica</div>
       </div>
       <nav>
+        <Link to="/">Registro Persona</Link>
         <Link to="/pacientes">Pacientes</Link>
-        <Link to="/empleados">Empleados</Link>
+        <Link to="/doctores">Doctores</Link>
         <Link to="/tratamientos">Tratamientos</Link>
         <Link to="/citas">Citas</Link>
     
