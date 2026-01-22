@@ -21,14 +21,7 @@ def crear_doctor(datos: DoctorCrear, repo: RepositorioDoctor = Depends(obtener_r
     caso_uso = CrearDoctor(repo)
 
     doctor = caso_uso.ejecutar(
-        nombre=datos.nombre,
-        fecha_nacimiento=datos.fecha_nacimiento,
-        genero=datos.genero,
-        email=datos.email,
-        telefono=datos.telefono,
-        direccion=datos.direccion,
-        documento_tipo=datos.documento_tipo,
-        documento_numero=datos.documento_numero,
+        persona_id=datos.persona_id,
         especialidad=datos.especialidad,
         licencia_medica=datos.licencia_medica,
         fecha_ingreso=datos.fecha_ingreso
@@ -76,14 +69,6 @@ def actualizar_doctor(doctor_id: int, datos: DoctorCrear, repo: RepositorioDocto
     try:
         doctor = caso_actualizar.ejecutar(
             doctor_id=doctor_id,
-            nombre=datos.nombre,
-            fecha_nacimiento=datos.fecha_nacimiento,
-            genero=datos.genero,
-            email=datos.email,
-            telefono=datos.telefono,
-            direccion=datos.direccion,
-            documento_tipo=datos.documento_tipo,
-            documento_numero=datos.documento_numero,
             especialidad=datos.especialidad,
             licencia_medica=datos.licencia_medica,
             fecha_ingreso=datos.fecha_ingreso

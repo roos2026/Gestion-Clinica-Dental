@@ -5,7 +5,7 @@ class CrearTratamiento:
     def __init__(self, repositorio : RepositorioTratamiento):
         self.repositorio = repositorio
 
-    def ejecutar(self, nombre: str, duracion: int, costo: float):
+    def ejecutar(self, nombre: str, duracion: int, costo: str):
         tratamiento = Tratamiento(
             id=None,
             nombre=nombre,

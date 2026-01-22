@@ -17,7 +17,7 @@ from dominio.doctor import Doctor
 
 # SQLAlchemy session and ORM models
 from infraestructura.db.base import SessionLocal
-from infraestructura.db.modelos import DoctorORM, PersonaORM
+from infraestructura.db.modelos import DoctorORM, PersonaORM, PacienteORM
 
 
 class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
@@ -88,23 +88,15 @@ class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
                 return
 
             # ---- Insert path ------------------------------------------------
-            # Ensure the persona exists (create a new one)
-            persona = doctor.persona
-            persona_orm = PersonaORM(
-                nombre=persona.nombre,
-                fecha_nacimiento=persona.fecha_nacimiento,
-                genero=persona.genero,
-                email=persona.email,
-                telefono=persona.telefono,
-                direccion=persona.direccion,
-                documento_tipo=persona.documento_tipo,
-                documento_numero=persona.documento_numero,
-            )
-            session.add(persona_orm)
-            session.flush()  # obtain persona.id
+            # Validar que existe la persona (usando doctor.persona.id o doctor.persona_id según tu dominio)
+            # Asumimos que el objeto Doctor tiene acceso al ID de la persona
+            persona_id = doctor.persona.id if doctor.persona else getattr(doctor, 'persona_id', None)
+            
+            if not session.query(PersonaORM).filter_by(id=persona_id).first():
+                raise ValueError(f"Persona con id={persona_id} no encontrada")
 
             doctor_orm = DoctorORM(
-                persona_id=persona_orm.id,
+                persona_id=persona_id,
                 especialidad=doctor.especialidad,
                 licencia_medica=doctor.licencia_medica,
                 fecha_ingreso=doctor.fecha_ingreso,
@@ -112,8 +104,6 @@ class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
             session.add(doctor_orm)
             session.flush()
             doctor.id = doctor_orm.id
-            # also propagate the generated persona id back to the domain object
-            doctor.persona.id = persona_orm.id
             session.commit()
         finally:
             session.close()

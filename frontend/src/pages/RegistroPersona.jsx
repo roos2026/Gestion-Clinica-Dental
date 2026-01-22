@@ -21,7 +21,7 @@ export default function RegistroPersona() {
   async function guardar(e) {
     e.preventDefault()
     try {
-      await api.post('/personas/registro', formData)
+      await api.post('/personas', formData)
       alert('Registro exitoso')
       setFormData({
         nombre: '',

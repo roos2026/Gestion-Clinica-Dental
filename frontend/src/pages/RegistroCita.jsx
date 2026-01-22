@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 
 export default function RegistroCita() {
@@ -55,10 +56,11 @@ export default function RegistroCita() {
     }
   }
 
-  const abrirDetalle = (id) => {
-    // Abre una nueva pestaña con la vista de detalle
-    window.open(`/citas/${id}/detalle`, '_blank')
-  }
+ const navigate = useNavigate();
+
+ const abrirDetalle = (id) => {
+   navigate(`/citas/${id}/detalle`);
+ }
 
   // Helpers para mostrar nombres en la tabla
   const getNombrePaciente = (id) => pacientes.find(p => p.id === id)?.persona.nombre || 'Desconocido'

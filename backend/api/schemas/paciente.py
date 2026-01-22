@@ -1,22 +1,17 @@
 from pydantic import BaseModel
 from datetime import date
 from typing import Optional
+from api.schemas.persona import PersonaRespuesta
 
 class PacienteCrear(BaseModel):
-    # Datos de Persona
-    nombre: str
-    fecha_nacimiento: date
-    genero: str
-    email: str
-    telefono: str
-    direccion: str
-    documento_tipo: str
-    documento_numero: str
-    # Datos de Paciente
+   persona_id: int
+   numero_historial_clinico: Optional[str] = None
+   fecha_registro: date
+   observaciones: Optional[str] = None
+    
+class PacienteActualizar(BaseModel):
     observaciones: Optional[str] = None
 
-class PersonaRespuesta(BaseModel):
-    id: int
 
 class PacienteRespuesta(BaseModel):
     id: int

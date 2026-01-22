@@ -1,23 +1,14 @@
 from pydantic import BaseModel
 from datetime import date
+from api.schemas.persona import PersonaRespuesta
 
 class DoctorCrear(BaseModel):
-    # Datos de Persona
-    nombre: str
-    fecha_nacimiento: date
-    genero: str
-    email: str
-    telefono: str
-    direccion: str
-    documento_tipo: str
-    documento_numero: str
+    # Referencia a Persona existente
+    persona_id: int
     # Datos de Doctor
     especialidad: str
     licencia_medica: str
     fecha_ingreso: date
-
-class PersonaRespuesta(BaseModel):
-    id: int
 
 class DoctorRespuesta(BaseModel):
     id: int

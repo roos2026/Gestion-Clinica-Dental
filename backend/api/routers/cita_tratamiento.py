@@ -32,12 +32,13 @@ def crear_cita_tratamiento(
     
         return CitaTratamientoRespuesta(
             id=cita_tratamiento.id,
-            cita_id=cita_tratamiento.cita.id,
-            tratamiento_id=cita_tratamiento.tratamiento.id,
+            cita_id=datos.cita_id,
+            tratamiento_id=datos.tratamiento_id,
         )
     except (CitaNoEncontradaError, TratamientoNoEncontradoError) as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
+        print("ERROR DETALLE: ", e)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 

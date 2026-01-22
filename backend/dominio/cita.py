@@ -18,5 +18,7 @@ class Cita:
   
 
     def _validar(self):
-        if self.fecha_hora < datetime.now():
+        # La validación de fecha en el pasado solo debe aplicar al crear una nueva cita (cuando el id es None),
+        # no al cargar una cita ya existente desde la base de datos.
+        if self.id is None and self.fecha_hora < datetime.now():
             raise CitaEnPasadoError("La fecha y hora de la cita no puede ser en el pasado")

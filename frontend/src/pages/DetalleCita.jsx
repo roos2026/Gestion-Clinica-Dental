@@ -9,8 +9,7 @@ export default function DetalleCita() {
   const [historial, setHistorial] = useState([])
   
   const [formTratamiento, setFormTratamiento] = useState({
-    tratamiento_id: '',
-    observaciones: ''
+    tratamiento_id: ''
   })
 
   useEffect(() => {
@@ -20,7 +19,7 @@ export default function DetalleCita() {
   const cargarDetalles = async () => {
     try {
       // 1. Cargar tratamientos disponibles
-      const resTratamientos = await api.get('/tratamientos')
+      const resTratamientos = await api.get('/tratamientos/')
       setTratamientos(resTratamientos.data)
 
       // 2. Cargar datos de la cita (necesitamos un endpoint GET /citas/{id} que devuelva el objeto completo)
@@ -28,15 +27,14 @@ export default function DetalleCita() {
       // El router actual tiene GET /citas (lista) pero no GET /citas/{id} explícito en el código previo, 
       // pero es buena práctica tenerlo. Si no, filtraremos de la lista.
       // *Nota: En el router backend proporcionado NO estaba GET /{id}, así que usaré la lista para buscarlo por ahora*
-      const resCitas = await api.get('/citas')
+      const resCitas = await api.get('/citas/')
       const citaEncontrada = resCitas.data.find(c => c.id === parseInt(id))
       
       if (citaEncontrada) {
         setCita(citaEncontrada)
         // 3. Cargar historial del paciente
-        const resHistorial = await api.get(`/citas/paciente/${citaEncontrada.paciente_id}`)
-        // Filtramos para no mostrar la cita actual en el historial pasado si se desea
-        setHistorial(resHistorial.data.filter(c => c.id !== parseInt(id)))
+        // Reutilizamos las citas cargadas ya que no existe endpoint de historial por paciente en el backend actual
+        setHistorial(resCitas.data.filter(c => c.paciente_id === citaEncontrada.paciente_id && c.id !== parseInt(id)))
       }
     } catch (error) {
       console.error("Error cargando detalles:", error)
@@ -51,9 +49,13 @@ export default function DetalleCita() {
   const asignarTratamiento = async (e) => {
     e.preventDefault()
     try {
-      await api.post(`/citas/${id}/tratamientos`, formTratamiento)
+      // Corregido: El endpoint en el backend es /citatratamientos y espera cita_id y tratamiento_id
+      await api.post('/citatratamientos/', {
+        cita_id: parseInt(id),
+        tratamiento_id: parseInt(formTratamiento.tratamiento_id)
+      })
       alert('Tratamiento asignado correctamente')
-      setFormTratamiento({ tratamiento_id: '', observaciones: '' })
+      setFormTratamiento({ tratamiento_id: '' })
     } catch (error) {
       console.error(error)
       alert('Error asignando tratamiento')
@@ -87,10 +89,6 @@ export default function DetalleCita() {
                   <option key={t.id} value={t.id}>{t.nombre} (${t.costo})</option>
                 ))}
               </select>
-            </div>
-            <div className="form-col">
-              <label className="small">Observaciones / Dosis</label>
-              <textarea name="observaciones" value={formTratamiento.observaciones} onChange={handleTratamientoChange} rows="3"></textarea>
             </div>
             <button className="primary" type="submit">Agregar a la Cita</button>
           </form>

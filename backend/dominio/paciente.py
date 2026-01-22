@@ -15,8 +15,5 @@ class Paciente:
         self._validar()
 
     def _validar(self):
-        if not self.numero_historial_clinico:
-            raise ValorInvalidoError("El numero de historial clinico es obligatorio")
-        
         if self.fecha_registro > date.today():
             raise FechaInvalidaError("La fecha de registro no puede ser futura")

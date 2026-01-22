@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 
-from api.schemas.paciente import PacienteCrear, PacienteRespuesta
+from api.schemas.paciente import PacienteCrear, PacienteRespuesta, PacienteActualizar
 from casos_de_uso.paciente.repositorio_paciente import RepositorioPaciente
 from casos_de_uso.paciente.crear_paciente import CrearPaciente
 from casos_de_uso.paciente.obtener_paciente import ObtenerPaciente
@@ -21,14 +21,9 @@ def crear_paciente(datos: PacienteCrear, repo: RepositorioPaciente = Depends(obt
     caso_uso = CrearPaciente(repo)
 
     paciente = caso_uso.ejecutar(
-        nombre=datos.nombre,
-        fecha_nacimiento=datos.fecha_nacimiento,
-        genero=datos.genero,
-        email=datos.email,
-        telefono=datos.telefono,
-        direccion=datos.direccion,
-        documento_tipo=datos.documento_tipo,
-        documento_numero=datos.documento_numero,
+        persona_id=datos.persona_id,
+        numero_historial_clinico=datos.numero_historial_clinico,
+        fecha_registro=datos.fecha_registro,
         observaciones=datos.observaciones
     )
 
@@ -70,20 +65,12 @@ def eliminar_paciente(paciente_id: int, repo: RepositorioPaciente = Depends(obte
     "/{paciente_id}",
     response_model=PacienteRespuesta
 )
-def actualizar_paciente(paciente_id: int, datos: PacienteCrear, repo: RepositorioPaciente = Depends(obtener_repositorio_paciente)):
+def actualizar_paciente(paciente_id: int, datos: PacienteActualizar, repo: RepositorioPaciente = Depends(obtener_repositorio_paciente)):
     caso_actualizar = ActualizarPaciente(repo)
 
     try:
         paciente = caso_actualizar.ejecutar(
             paciente_id=paciente_id,
-            nombre=datos.nombre,
-            fecha_nacimiento=datos.fecha_nacimiento,
-            genero=datos.genero,
-            email=datos.email,
-            telefono=datos.telefono,
-            direccion=datos.direccion,
-            documento_tipo=datos.documento_tipo,
-            documento_numero=datos.documento_numero,
             observaciones=datos.observaciones
         )
 

@@ -62,40 +62,26 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
                 if not paciente_orm:
                     raise ValueError(f"Paciente con id={paciente.id} no encontrado")
 
-                # Actualizar datos de Persona
-                persona_orm = paciente_orm.persona
-                p_dom = paciente.persona
-                persona_orm.nombre = p_dom.nombre
-                persona_orm.fecha_nacimiento = p_dom.fecha_nacimiento
-                persona_orm.genero = p_dom.genero
-                persona_orm.email = p_dom.email
-                persona_orm.telefono = p_dom.telefono
-                persona_orm.direccion = p_dom.direccion
-                persona_orm.documento_tipo = p_dom.documento_tipo
-                persona_orm.documento_numero = p_dom.documento_numero
+                # Al actualizar un paciente, solo se modifican sus datos específicos.
+                # La persona asociada no se modifica desde aquí.
 
                 # Actualizar datos de Paciente
                 paciente_orm.numero_historial_clinico = paciente.numero_historial_clinico
                 paciente_orm.fecha_registro = paciente.fecha_registro
                 paciente_orm.observaciones = paciente.observaciones
             else:
-                # Crear nuevo
-                p_dom = paciente.persona
-                persona_orm = PersonaORM(
-                    nombre=p_dom.nombre,
-                    fecha_nacimiento=p_dom.fecha_nacimiento,
-                    genero=p_dom.genero,
-                    email=p_dom.email,
-                    telefono=p_dom.telefono,
-                    direccion=p_dom.direccion,
-                    documento_tipo=p_dom.documento_tipo,
-                    documento_numero=p_dom.documento_numero
-                )
-                session.add(persona_orm)
-                session.flush()  # Obtener ID de persona
+                # Crear nuevo: Usamos el persona_id existente
+                # Validar que existe la persona
+                persona_existente = session.query(PersonaORM).filter_by(id=paciente.persona_id).first()
+                if not persona_existente:
+                    raise ValueError(f"Persona con id={paciente.persona_id} no encontrada")
 
+                # Generar historial si no viene dado
+                if not paciente.numero_historial_clinico:
+                    paciente.numero_historial_clinico = self.generar_numero_historial()
+                
                 paciente_orm = PacienteORM(
-                    persona_id=persona_orm.id,
+                    persona_id=paciente.persona_id,
                     numero_historial_clinico=paciente.numero_historial_clinico,
                     fecha_registro=paciente.fecha_registro,
                     observaciones=paciente.observaciones
@@ -104,7 +90,6 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
                 session.flush()  # Obtener ID de paciente
 
                 paciente.id = paciente_orm.id
-                paciente.persona.id = persona_orm.id
 
             session.commit()
         finally:
