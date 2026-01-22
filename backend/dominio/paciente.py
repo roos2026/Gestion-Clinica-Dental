@@ -1,6 +1,6 @@
 from datetime import date
 from dominio.persona import Persona
-from dominio.excepciones import ValorInvalidoError, FechaInvalidaError
+from dominio.excepciones import  FechaInvalidaError
 
 
 class Paciente:

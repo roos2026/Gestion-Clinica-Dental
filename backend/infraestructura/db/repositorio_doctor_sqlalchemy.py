@@ -14,10 +14,11 @@ from sqlalchemy.orm import Session
 # Domain abstractions
 from casos_de_uso.doctor.repositorio_doctor import RepositorioDoctor
 from dominio.doctor import Doctor
+from dominio.persona import Persona
 
 # SQLAlchemy session and ORM models
 from infraestructura.db.base import SessionLocal
-from infraestructura.db.modelos import DoctorORM, PersonaORM, PacienteORM
+from infraestructura.db.modelos import DoctorORM, PersonaORM, PacienteORM, CitaORM
 
 
 class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
@@ -91,8 +92,8 @@ class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
             # Validar que existe la persona (usando doctor.persona.id o doctor.persona_id según tu dominio)
             # Asumimos que el objeto Doctor tiene acceso al ID de la persona
             persona_id = doctor.persona.id if doctor.persona else getattr(doctor, 'persona_id', None)
-            
-            if not session.query(PersonaORM).filter_by(id=persona_id).first():
+            persona_existente = session.query(PersonaORM).filter_by(id=persona_id).first()
+            if not persona_existente:
                 raise ValueError(f"Persona con id={persona_id} no encontrada")
 
             doctor_orm = DoctorORM(
@@ -104,6 +105,20 @@ class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
             session.add(doctor_orm)
             session.flush()
             doctor.id = doctor_orm.id
+
+            # Hidratar persona para la respuesta de la API
+            doctor.persona = Persona(
+                id=persona_existente.id,
+                nombre=persona_existente.nombre,
+                fecha_nacimiento=persona_existente.fecha_nacimiento,
+                genero=persona_existente.genero,
+                email=persona_existente.email,
+                telefono=persona_existente.telefono,
+                direccion=persona_existente.direccion,
+                documento_tipo=persona_existente.documento_tipo,
+                documento_numero=persona_existente.documento_numero
+            )
+
             session.commit()
         finally:
             session.close()
@@ -145,30 +160,16 @@ class RepositorioDoctorSQLAlchemy(RepositorioDoctor):
             session.close()
 
     def eliminar(self, doctor_id: int) -> None:
-        """Delete a doctor (and its associated persona) from the database.
+        """Delete a doctor from the database. The associated persona is preserved.
         """
         session: Session = SessionLocal()
         try:
             doctor_orm = session.query(DoctorORM).filter_by(id=doctor_id).first()
             if doctor_orm:
-                # Delete the doctor row first; the persona row can be removed
-                # afterwards if it is not referenced elsewhere (e.g., by a
-                # Paciente). For simplicity we cascade delete the persona.
-                persona_orm = doctor_orm.persona
+                # Eliminar citas asociadas antes de eliminar el doctor
+                # para evitar error de integridad (doctor_id NOT NULL)
+                session.query(CitaORM).filter_by(doctor_id=doctor_id).delete()
                 session.delete(doctor_orm)
-                # Check if the persona is referenced by any other role
-                other_doctor = (
-                    session.query(DoctorORM)
-                    .filter(DoctorORM.persona_id == persona_orm.id)
-                    .first()
-                )
-                other_patient = (
-                    session.query(PacienteORM)
-                    .filter(PacienteORM.persona_id == persona_orm.id)
-                    .first()
-                )
-                if not other_doctor and not other_patient:
-                    session.delete(persona_orm)
                 session.commit()
         finally:
             session.close()

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session, joinedload
 from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from dominio.cita import Cita
 from infraestructura.db.base import SessionLocal
-from infraestructura.db.modelos import CitaORM, PacienteORM, DoctorORM
+from infraestructura.db.modelos import CitaORM, PacienteORM, DoctorORM, cita_tratamientoORM
 
 # Importamos los repositorios para usar sus métodos de conversión a dominio
 from infraestructura.db.repositorio_paciente_sqlalchemy import RepositorioPacienteSQLAlchemy
@@ -94,6 +94,7 @@ class RepositorioCitaSQLAlchemy(RepositorioCita):
         try:
             cita_orm = session.query(CitaORM).filter_by(id=id).first()
             if cita_orm:
+                session.query(cita_tratamientoORM).filter_by(cita_id=id).delete()
                 session.delete(cita_orm)
                 session.commit()
         finally:

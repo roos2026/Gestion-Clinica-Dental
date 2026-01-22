@@ -104,7 +104,14 @@ def actualizar_cita(
         
         # Recuperamos la cita actualizada para devolverla
         cita_actualizada = repo_cita.obtener_por_id(cita_id)
-        return cita_actualizada
+        return CitaRespuesta(
+            id=cita_actualizada.id,
+            fecha_hora=cita_actualizada.fecha_hora,
+            paciente_id=cita_actualizada.paciente.id,
+            doctor_id=cita_actualizada.doctor.id,
+            motivo_consulta=cita_actualizada.motivo_consulta,
+            diagnostico=cita_actualizada.diagnostico
+        )
 
     except (CitaNoEncontradaError, PacienteNoEncontradoError, DoctorNoEncontradoError) as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

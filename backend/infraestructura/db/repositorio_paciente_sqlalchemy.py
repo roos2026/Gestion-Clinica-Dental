@@ -6,7 +6,7 @@ from casos_de_uso.paciente.repositorio_paciente import RepositorioPaciente
 from dominio.paciente import Paciente
 from dominio.persona import Persona
 from infraestructura.db.base import SessionLocal
-from infraestructura.db.modelos import PacienteORM, PersonaORM, DoctorORM
+from infraestructura.db.modelos import PacienteORM, PersonaORM, DoctorORM, CitaORM
 
 
 class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
@@ -91,6 +91,20 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
 
                 paciente.id = paciente_orm.id
 
+                # Actualizar el objeto persona con los datos completos de la base de datos
+                # para que la respuesta de la API contenga la información completa de la persona.
+                paciente.persona = Persona(
+                    id=persona_existente.id,
+                    nombre=persona_existente.nombre,
+                    fecha_nacimiento=persona_existente.fecha_nacimiento,
+                    genero=persona_existente.genero,
+                    email=persona_existente.email,
+                    telefono=persona_existente.telefono,
+                    direccion=persona_existente.direccion,
+                    documento_tipo=persona_existente.documento_tipo,
+                    documento_numero=persona_existente.documento_numero
+                )
+
             session.commit()
         finally:
             session.close()
@@ -127,14 +141,10 @@ class RepositorioPacienteSQLAlchemy(RepositorioPaciente):
         try:
             paciente_orm = session.query(PacienteORM).filter_by(id=id).first()
             if paciente_orm:
-                persona_orm = paciente_orm.persona
+                # Eliminar citas asociadas antes de eliminar el paciente
+                # para evitar error de integridad (paciente_id NOT NULL)
+                session.query(CitaORM).filter_by(paciente_id=id).delete()
                 session.delete(paciente_orm)
-                
-                # Verificar si la persona es usada por un Doctor antes de eliminarla
-                doctor_asociado = session.query(DoctorORM).filter_by(persona_id=persona_orm.id).first()
-                if not doctor_asociado:
-                    session.delete(persona_orm)
-                
                 session.commit()
         finally:
             session.close()
