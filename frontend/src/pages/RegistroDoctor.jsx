@@ -120,8 +120,9 @@ export default function RegistroDoctor() {
             <div key={d.id} className="card list-item">
               <div>
                 <div style={{ fontWeight: 600 }}>{d.persona.nombre}</div>
-                <div className="meta">{d.especialidad} • Lic: {d.licencia_medica}</div>
-                <div className="small">Ingreso: {d.fecha_ingreso}</div>
+                <div className="meta"><b>Especialidad:</b> {d.especialidad} </div>
+                <div className='meta'><b>Licencia Médica:</b> {d.licencia_medica}</div>
+                <div className="small"><b>Ingreso</b> {d.fecha_ingreso}</div>
               </div>
               <div className="actions">
                 <button onClick={() => editar(d)}>Editar</button>

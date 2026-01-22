@@ -117,10 +117,11 @@ export default function RegistroCita() {
                   {new Date(c.fecha_hora).toLocaleString()}
                 </div>
                 <div className="meta">
-                  Paciente: {getNombrePaciente(c.paciente_id)} <br/>
-                  Doctor: {getNombreDoctor(c.doctor_id)}
+                 <b>Paciente:</b> {getNombrePaciente(c.paciente_id)} <br/>
+                  <b>Docotor:</b> {getNombreDoctor(c.doctor_id)}
                 </div>
-                <div className="small">{c.motivo_consulta}</div>
+                <div className="small"><b>Motivo de la consulta:</b> {c.motivo_consulta}</div>
+                <div className='meta'><b>Diagnóstico:</b> {c.diagnostico || 'Pendiente'}</div>
               </div>
               <div className="actions">
                 <button className="secondary">Gestionar / Tratamientos</button>

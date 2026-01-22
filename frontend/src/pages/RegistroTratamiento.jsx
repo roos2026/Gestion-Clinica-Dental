@@ -104,8 +104,8 @@ export default function RegistroTratamiento() {
             <div key={t.id} className="card list-item">
               <div>
                 <div style={{ fontWeight: 600 }}>{t.nombre}</div>
-                <div className="meta">Duración: {t.duracion}</div>
-                <div className="small">Costo: ${t.costo}</div>
+                <div className="meta"><b>Duración:</b> {t.duracion} minutos</div>
+                <div className="small"><b>Costo:</b> ${t.costo}</div>
               </div>
               <div className="actions">
                 <button onClick={() => editar(t)}>Editar</button>

@@ -124,10 +124,10 @@ export default function RegistroPaciente() {
             <div key={p.id} className="card list-item">
               <div>
                 <div style={{ fontWeight: 600 }}>{p.persona.nombre}</div>
-                <div className="meta">
-                  Historial: {p.numero_historial_clinico} • Registro: {p.fecha_registro}
+                <div className="meta"> <b>Historial:</b>  {p.numero_historial_clinico} </div>
+                  <div className='meta'><b>Fecha de Registro:</b> {p.fecha_registro}
                 </div>
-                <div className="small">{p.observaciones}</div>
+                <div className="meta"><b>Observacion:</b> {p.observaciones || 'Sin observaciones'} </div>
               </div>
               <div className="actions">
                 <button onClick={() => editar(p)}>Editar</button>
