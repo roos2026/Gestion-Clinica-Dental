@@ -5,7 +5,7 @@ services:
     container_name: backend_app
     volumes:
       - ./backend:/app
-      - backend/clinica.db:/app/clinica.db
+      - ./backend/clinica.db:/app/clinica.db
     ports:
       - "8000:8000"
 
@@ -23,5 +23,3 @@ services:
     depends_on:
       - backend
 
-volumes:
-  sqlite_data:

@@ -14,4 +14,4 @@ COPY . .
 EXPOSE 3000
 
 # Comando de inicio (ajusta 'start' según tu package.json, ej: 'dev' o 'serve')
-CMD ["npm run dev"]
+CMD ["npm", "run", "dev"]
