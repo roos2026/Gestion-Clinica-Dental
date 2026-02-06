@@ -1,0 +1,27 @@
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend_app
+    volumes:
+      - ./backend:/app
+      - backend/clinica.db:/app/clinica.db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      # Variable de entorno para que el frontend sepa dónde está el backend
+      REACT_APP_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  sqlite_data:
