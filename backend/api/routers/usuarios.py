@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from typing import List
+from pydantic import BaseModel
 
 from api.schemas.usuario import UsuarioCrear, UsuarioRespuesta
 from casos_de_uso.usuario.repositorio_usuario import RepositorioUsuario
@@ -8,13 +9,27 @@ from casos_de_uso.usuario.obtener_usuario import ObtenerUsuario
 from casos_de_uso.usuario.listar_usuarios import ListarUsuarios
 from casos_de_uso.usuario.eliminar_usuario import EliminarUsuario
 from casos_de_uso.usuario.actualizar_usuario import ActualizarUsuario
+from casos_de_uso.usuario.autenticar_usuario import AutenticarUsuario
 from infraestructura.di_container import obtener_repositorio_usuario
-from dominio.excepciones import UsuarioYaExisteError, UsuarioNoEncontradoError
+from dominio.excepciones import UsuarioYaExisteError, UsuarioNoEncontradoError, CredencialesInvalidasError
 
 router = APIRouter(
     prefix="/usuarios",
     tags=["Usuarios"]
 )
+
+class UsuarioLogin(BaseModel):
+    username: str
+    password: str
+
+@router.post("/login", response_model=UsuarioRespuesta)
+def login(datos: UsuarioLogin, repo: RepositorioUsuario = Depends(obtener_repositorio_usuario)):
+    caso_uso = AutenticarUsuario(repo)
+    try:
+        usuario = caso_uso.ejecutar(datos.username, datos.password)
+        return usuario
+    except CredencialesInvalidasError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
 
 @router.post("/", response_model=UsuarioRespuesta, status_code=status.HTTP_201_CREATED)
 def crear_usuario(datos: UsuarioCrear, repo: RepositorioUsuario = Depends(obtener_repositorio_usuario)):

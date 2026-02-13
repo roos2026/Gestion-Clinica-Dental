@@ -1,18 +1,33 @@
+import React from 'react'
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
 
-import { Routes, Route } from 'react-router-dom'
+import RutaPrivada from './components/RutaPrivada'
 import Nav from './components/Nav'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
 import RegistroPersona from './pages/RegistroPersona'
 import RegistroPaciente from './pages/RegistroPaciente'
 import RegistroDoctor from './pages/RegistroDoctor'
 import RegistroTratamiento from './pages/RegistroTratamiento'
 import RegistroCita from './pages/RegistroCita'
 import DetalleCita from './pages/DetalleCita'
+import RegistroUsuario from './pages/RegistroUsuario'
 
-
+const Layout = () => {
+  return (
+    <>
+      <Nav />
+      <div style={{ padding: '2rem' }}>
+        <Outlet />
+      </div>
+    </>
+  )
+}
 
 export default function App() {
   return (
-    <>
+    <AuthProvider>
       <style>{`
         :root { --primary: #0b5fff; --bg: #f4f6f8; --text: #333; --border: #e0e0e0; }
         body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
@@ -61,20 +76,23 @@ export default function App() {
           .actions button { flex: 1; } /* Botones grandes para tocar fácil */
         }
       `}</style>
-      <Nav />
-      <main>
-        <Routes>
-          <Route path="/" element={<RegistroPersona />} />
-          <Route path="/registro-persona" element={<RegistroPersona />} />"
-          <Route path="/Pacientes" element={<RegistroPaciente />} />"
-          <Route path="/Doctores" element={<RegistroDoctor />} />"
-          <Route path="/Tratamientos" element={<RegistroTratamiento />} />"
-          <Route path="/Citas" element={<RegistroCita />} />"
-          <Route path="/citas/:id/detalle" element={<DetalleCita />} />"
-          
-          
-        </Routes>
-      </main>
-    </>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Navigate to="/dashboard" />} />
+        
+        <Route element={<RutaPrivada><Layout /></RutaPrivada>}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/registro-persona" element={<RegistroPersona />} />
+          <Route path="/pacientes" element={<RegistroPaciente />} />
+          <Route path="/doctores" element={<RegistroDoctor />} />
+          <Route path="/tratamientos" element={<RegistroTratamiento />} />
+          <Route path="/citas" element={<RegistroCita />} />
+          <Route path="/citas/:id/detalle" element={<DetalleCita />} />
+          <Route path="/usuarios" element={<RegistroUsuario />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/dashboard" />} />
+      </Routes>
+    </AuthProvider>
   )
 }
