@@ -23,7 +23,7 @@ export default function Nav(){
         <Link to="/doctores">Doctores</Link>
         <Link to="/tratamientos">Tratamientos</Link>
         <Link to="/citas">Citas</Link>
-        {usuario?.rol === 'admin' && <Link to="/usuarios">Usuarios</Link>}
+        <Link to="/usuarios">Usuarios</Link>
     
         
         <button onClick={handleLogout} style={{marginLeft: '1rem', background: 'none', border: '1px solid currentColor', borderRadius: '4px', padding: '0.25rem 0.5rem', cursor: 'pointer', color: 'inherit'}}>

@@ -9,10 +9,11 @@ from casos_de_uso.doctor.eliminar_doctor import EliminarDoctor
 from casos_de_uso.doctor.actualizar_doctor import ActualizarDoctor
 from infraestructura.di_container import obtener_repositorio_doctor
 from dominio.excepciones import DoctorNoEncontradoError, FechaInvalidaError, ValorInvalidoError
-
+from api.auth import verificar_token
 router = APIRouter(
     prefix="/doctores",
-    tags=["Doctores"]
+    tags=["Doctores"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 

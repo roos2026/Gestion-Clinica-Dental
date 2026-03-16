@@ -9,10 +9,12 @@ from casos_de_uso.paciente.eliminar_paciente import EliminarPaciente
 from casos_de_uso.paciente.actualizar_paciente import ActualizarPaciente
 from infraestructura.di_container import obtener_repositorio_paciente
 from dominio.excepciones import PacienteNoEncontradoError, FechaInvalidaError, ValorInvalidoError
+from api.auth import verificar_token
 
 router = APIRouter(
     prefix="/pacientes",
-    tags=["Pacientes"]
+    tags=["Pacientes"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 

@@ -9,10 +9,12 @@ from casos_de_uso.tratamiento.eliminar_tratamiento import EliminarTratamiento
 from casos_de_uso.tratamiento.actualizar_tratamiento import ActualizarTratamiento
 from infraestructura.di_container import obtener_repositorio_tratamiento
 from dominio.excepciones import TratamientoNoEncontradoError, ValorInvalidoError
+from api.auth import verificar_token
 
 router = APIRouter(
     prefix="/tratamientos",
-    tags=["Tratamientos"]
+    tags=["Tratamientos"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 

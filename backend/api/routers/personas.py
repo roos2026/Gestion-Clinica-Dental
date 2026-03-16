@@ -10,10 +10,11 @@ from casos_de_uso.persona.eliminar_persona import EliminarPersona
 from casos_de_uso.persona.actualizar_persona import ActualizarPersona
 from infraestructura.di_container import obtener_repositorio_persona
 from dominio.excepciones import PersonaNoEncontradaError, FechaInvalidaError
-
+from api.auth import verificar_token
 router = APIRouter(
     prefix="/personas",
-    tags=["Personas"]
+    tags=["Personas"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 @router.post("/", response_model=PersonaRespuesta, status_code=status.HTTP_201_CREATED)

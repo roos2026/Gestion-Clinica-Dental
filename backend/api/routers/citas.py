@@ -19,10 +19,12 @@ from dominio.excepciones import (
     CitaSolapadaError,
     CitaNoEncontradaError
 )
+from api.auth import verificar_token
 
 router = APIRouter(
     prefix="/citas",
-    tags=["Citas"]
+    tags=["Citas"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 @router.post("/", response_model=CitaRespuesta, status_code=status.HTTP_201_CREATED)

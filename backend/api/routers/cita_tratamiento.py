@@ -12,11 +12,12 @@ from casos_de_uso.cita_tratamiento.repositorio_CitaTratamiento import Repositori
 from casos_de_uso.cita.repositorio_cita import RepositorioCita
 from casos_de_uso.tratamiento.repositorio_tratamiento import RepositorioTratamiento
 from dominio.excepciones import CitaNoEncontradaError, TratamientoNoEncontradoError
-
+from api.auth import verificar_token
 
 router = APIRouter(
     prefix="/citatratamientos",
-    tags=["CitaTratamiento"]
+    tags=["CitaTratamiento"],
+    dependencies=[Depends(verificar_token)]  # Protege todas las rutas con autenticación JWT
 )
 
 @router.post("/", response_model=CitaTratamientoRespuesta, status_code=status.HTTP_201_CREATED)

@@ -34,6 +34,11 @@ export const AuthProvider = ({ children }) => {
       const data = await response.json();
       
       // Guardamos el usuario (con su rol) en el estado y en localStorage
+
+      // guardar token 
+
+      localStorage.setItem('token', data.access_token);
+
       setUsuario(data);
       localStorage.setItem('usuario_clinica', JSON.stringify(data));
       return { success: true };

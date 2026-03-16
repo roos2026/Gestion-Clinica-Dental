@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routers import citas, pacientes, tratamientos, cita_tratamiento, personas
 from api.routers import doctor, usuarios
+
+
 app = FastAPI()
 
 # Permitir solicitudes desde el frontend en desarrollo (Vite usa por defecto 5173)
