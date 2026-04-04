@@ -105,7 +105,7 @@ export default function RegistroTratamiento() {
               <div>
                 <div style={{ fontWeight: 600 }}>{t.nombre}</div>
                 <div className="meta"><b>Duración:</b> {t.duracion} minutos</div>
-                <div className="small"><b>Costo:</b> ${t.costo}</div>
+                <div className="small"><b>Costo:</b> ${t.costo.toLocaleString('es-DO')}</div>
               </div>
               <div className="actions">
                 <button onClick={() => editar(t)}>Editar</button>

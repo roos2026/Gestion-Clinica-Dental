@@ -13,6 +13,7 @@ import RegistroTratamiento from './pages/RegistroTratamiento'
 import RegistroCita from './pages/RegistroCita'
 import DetalleCita from './pages/DetalleCita'
 import RegistroUsuario from './pages/RegistroUsuario'
+import PublicPage from './pages/PublicPeges'
 
 const Layout = () => {
   return (
@@ -77,6 +78,7 @@ export default function App() {
         }
       `}</style>
       <Routes>
+        {/* <Route path="/" element={<PublicPage/>}/> */}
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<Navigate to="/dashboard" />} />
         
